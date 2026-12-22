@@ -1,0 +1,65 @@
+.sala-primary-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 243px;
+  min-width: 200px;
+  height: 52px;
+  padding: 0;
+  border: 2px solid #e1cfa6;
+  border-radius: 4px;
+  background: #bc8e49;
+  color: #fffef2;
+  font: 400 22px/1.2 var(--font-sala);
+  white-space: nowrap;
+}
+
+.sala-primary-button-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.sala-primary-button-arrow {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+
+.sala-primary-button-arrow:first-child {
+  rotate: 180deg;
+}
+
+.sala-primary-button:hover .sala-primary-button-arrow:first-child {
+  translate: 8px 0;
+}
+
+.sala-primary-button:hover .sala-primary-button-arrow:last-child {
+  translate: -8px 0;
+}
+
+.sala-primary-button[aria-busy='true'] .sala-primary-button-content {
+  opacity: 0;
+}
+
+.sala-primary-button-spinner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sala-primary-button-arrow {
+    transition: translate 180ms ease-out;
+  }
+
+  .sala-primary-button-spinner {
+    animation: sala-primary-spin 850ms linear infinite;
+  }
+}
+
+@keyframes sala-primary-spin {
+  to {
+    rotate: 1turn;
+  }
+}

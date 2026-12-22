@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SALA — Preview thích ứng</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #303030; color: #f5f5f5; font: 14px system-ui, sans-serif; }
+    header { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 10px 16px; background: #191919; }
+    main { display: grid; justify-items: center; padding: 16px; }
+    #frame {
+      position: relative;
+      width: min(1152px, 100%);
+      aspect-ratio: 2;
+      overflow: hidden;
+      outline: 1px solid #515151;
+      background: #f3f3ec;
+    }
+    iframe { position: absolute; inset: 0; display: block; border: 0; transform-origin: top left; }
+    #preview-wait {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 12px;
+      background: #f3f3ec;
+      color: #675145;
+    }
+    #preview-wait[hidden], #preview-retry[hidden] { display: none; }
+    #preview-wait img { width: clamp(52px, 11vw, 120px); height: auto; }
+    #preview-retry { border: 1px solid #af9e88; padding: 8px 14px; color: inherit; background: transparent; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Desktop 1440 × 720</strong>
+    <output id="scale" aria-live="polite"></output>
+  </header>
+  <main>
+    <div id="frame">
+      <iframe title="Preview website SALA" width="1440" height="720" allowfullscreen></iframe>
+      <div id="preview-wait">
+        <img src="/assets/dev/loading-flower.png" alt="" width="568" height="586">
+        <span id="preview-status" role="status">Đang mở SALA…</span>
+        <button id="preview-retry" type="button" hidden>Tải lại</button>
+      </div>
+    </div>
+  </main>
+  <script>
+    const width = 1440;
+    const frame = document.querySelector('#frame');
+    const iframe = frame.querySelector('iframe');
+    const scaleLabel = document.querySelector('#scale');
+    const waiting = document.querySelector('#preview-wait');
+    const status = document.querySelector('#preview-status');
+    const retry = document.querySelector('#preview-retry');
+    let loadTimeout;
+    const url = new URL(location.href);
+    url.searchParams.delete('width');
+    url.searchParams.delete('height');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+    const target = new URL('/index.html', location.origin);
+
+    function openPreview() {
+      waiting.hidden = false;
+      retry.hidden = true;
+      status.textContent = 'Đang mở SALA…';
+      target.hash = location.hash;
+      iframe.src = target.href;
+      clearTimeout(loadTimeout);
+      loadTimeout = setTimeout(() => {
+        status.textContent = 'Preview đang tải chậm.';
+        retry.hidden = false;
+      }, 12000);
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.source !== iframe.contentWindow ||
+          event.data !== 'sala-preview-ready') return;
+      clearTimeout(loadTimeout);
+      waiting.hidden = true;
+    });
+    retry.addEventListener('click', openPreview);
+    window.addEventListener('hashchange', () => {
+      if (iframe.contentWindow) iframe.contentWindow.location.hash = location.hash;
+    });
+
+    function resizePreview() {
+      const scale = frame.getBoundingClientRect().width / width;
+      iframe.style.transform = `scale(${scale})`;
+      scaleLabel.textContent = Math.round(scale * 100) + '%';
+    }
+
+    new ResizeObserver(resizePreview).observe(frame);
+    resizePreview();
+    openPreview();
+  </script>
+</body>
+</html>

@@ -1,0 +1,497 @@
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
+import { Asset } from './sections';
+import { HomeStory } from './home-story';
+import { HomeMap } from './home-map';
+import { ContactForm } from './contact-form';
+import { Header, Projects, News, menuItems } from './home-interactions';
+import { Nature } from './home-nature';
+import { CollectionCarousel } from './home-collection';
+import { HomeLoading } from './home-loading';
+import { UnavailableNotice } from './unavailable-notice';
+import { useHomeSectionScroll } from './home-section-scroll';
+import './home.css';
+
+export default function Home() {
+  const home = useRef<HTMLElement>(null);
+  const footerContactTitle = useRef<HTMLHeadingElement>(null);
+  const floating = useRef<HTMLDivElement>(null);
+  useHomeSectionScroll(home);
+  const [showInvestor, setShowInvestor] = useState(false);
+  const [homeReturn, setHomeReturn] = useState(0);
+  const [noticeRequest, setNoticeRequest] = useState(0);
+
+  useEffect(() => {
+    const page = home.current;
+    const title = footerContactTitle.current;
+    const controls = floating.current;
+    if (!page || !title || !controls) return;
+
+    const layer = page.querySelector('#Values');
+    const map = page.querySelector('#location');
+    let frame = 0;
+    let offset = 0;
+    const update = () => {
+      frame = 0;
+      const middle = window.innerHeight / 2;
+      const hide = Boolean(
+        layer &&
+        map &&
+        layer.getBoundingClientRect().top <= middle &&
+        map.getBoundingClientRect().bottom > middle,
+      );
+      controls.inert = hide;
+      controls.toggleAttribute('data-retracted', hide);
+      const fixedTop = controls.getBoundingClientRect().top - offset;
+      const nextOffset = Math.min(
+        0,
+        title.getBoundingClientRect().top - fixedTop,
+      );
+      if (nextOffset === offset) return;
+      offset = nextOffset;
+      controls.style.setProperty('--floating-footer-offset', `${offset}px`);
+    };
+    const schedule = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+
+    const observer = new ResizeObserver(schedule);
+    observer.observe(page);
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    update();
+    return () => {
+      observer.disconnect();
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
+    };
+  }, []);
+
+  const switchOperator = () => setShowInvestor((current) => !current);
+
+  function returnToHome(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+      return;
+    event.preventDefault();
+    if (window.location.hash) {
+      const { pathname, search } = window.location;
+      window.history.pushState(null, '', pathname + search);
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    setHomeReturn((current) => current + 1);
+  }
+
+  function backToTop() {
+    const { hash, pathname, search } = window.location;
+    if (hash) {
+      window.history.replaceState(window.history.state, '', pathname + search);
+    }
+    home.current
+      ?.querySelector<HTMLElement>('#home-title')
+      ?.focus({ preventScroll: true });
+    window.scrollTo({
+      top: 0,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'instant'
+        : 'smooth',
+    });
+  }
+
+  return (
+    <main
+      ref={home}
+      className="sala-home"
+      id="home"
+      onClick={(event) => {
+        if (
+          event.target instanceof Element &&
+          event.target.closest('button[data-unavailable]')
+        ) {
+          setNoticeRequest((current) => current + 1);
+        }
+      }}
+    >
+      <UnavailableNotice request={noticeRequest} />
+      <HomeLoading key={homeReturn} returningHome={homeReturn > 0} />
+      <Header onReturnHome={returnToHome} />
+      <HomeStory
+        hero={
+          <section
+            className="home-hero"
+            aria-labelledby="home-title"
+            data-node-id="31429:19750"
+          >
+            <img
+              src="/assets/dev/home-hero.webp"
+              className="home-cover"
+              alt=""
+              fetchPriority="high"
+            />
+            <div className="home-hero-title">
+              <h1 id="home-title" tabIndex={-1}>
+                KHU ĐÔ THỊ SALA
+              </h1>
+              <p>BẢN GIAO HƯỞNG TINH HOA</p>
+              <button
+                type="button"
+                aria-label="Khám phá câu chuyện Sala"
+                data-unavailable
+              >
+                <Asset name="dev/img3.svg" eager />
+              </button>
+            </div>
+          </section>
+        }
+        openingMap={
+          <div className="home-intro-map">
+            <div className="home-intro-map-art">
+              <img
+                src="/assets/dev/about-map.webp"
+                alt="Bản đồ khu vực Sala"
+                loading="lazy"
+                decoding="async"
+                fetchPriority="low"
+              />
+            </div>
+            <picture className="home-intro-outline">
+              <source
+                media="(max-width: 760px)"
+                srcSet="/assets/dev/about-map-mobile-outline.svg"
+              />
+              <Asset name="dev/imgVector2238.svg" eager />
+            </picture>
+            <span className="home-map-marker" data-node-id="28949:32075">
+              <span className="home-map-marker-art">
+                <img
+                  src="/assets/dev/about-map-flower-96.png"
+                  srcSet="/assets/dev/about-map-flower-192.png 2x, /assets/dev/imgPatternSala3.png 3x"
+                  alt=""
+                  className="home-marker-flower"
+                />
+                <Asset
+                  name="dev/about-map-pin-tip.svg"
+                  className="home-marker-tip"
+                  eager
+                />
+              </span>
+            </span>
+          </div>
+        }
+        intro={
+          <section
+            id="vision"
+            className="home-intro"
+            data-node-id="31429:22061"
+          >
+            <div className="home-intro-copy">
+              <div className="home-intro-text">
+                <p>
+                  Sala là hệ sinh thái sống tinh hoa tại trung tâm Thủ Thiêm,
+                  nơi không gian, dịch vụ và con người được phát triển đồng bộ,
+                  vận hành liền mạch và cùng hòa nhịp để tạo nên một trải nghiệm
+                  sống có chiều sâu và{' '}
+                  <span className="home-intro-mobile-line">bản sắc riêng.</span>
+                </p>
+                <p>
+                  Từ những lớp giá trị riêng biệt,
+                  <br />
+                  Sala hòa quyện thành một tổng thể sống trọn vẹn.
+                </p>
+              </div>
+            </div>
+          </section>
+        }
+      />
+
+      <Nature />
+      <HomeMap />
+
+      <section
+        id="collection"
+        className="home-section home-collection"
+        data-node-id="36065:36099"
+      >
+        <div className="home-collection-heading">
+          <h2>
+            Những sắc thái
+            <br />
+            của một chuẩn sống tinh hoa
+          </h2>
+          <p>
+            Từ những không gian sống được chọn lọc đến những dấu ấn kiến trúc
+            riêng biệt, mỗi bộ sưu tập tại Sala mang một sắc thái riêng, cùng
+            góp phần tạo nên bản giao hưởng tinh hoa của toàn khu đô thị.
+          </p>
+        </div>
+        <button
+          type="button"
+          className="home-cta home-sala-button"
+          data-unavailable
+        >
+          <Asset name="dev/img5.svg" />
+          Trải nghiệm không gian sống Sala
+          <Asset name="dev/img5.svg" />
+        </button>
+        <CollectionCarousel />
+      </section>
+
+      <Projects />
+
+      <section
+        id="operator"
+        className="home-section home-operator"
+        data-node-id="31433:19333"
+      >
+        <div
+          className="home-operator-panel"
+          data-investor={showInvestor || undefined}
+        >
+          <div className="home-operator-backdrop">
+            <Asset name="dev/imgDnVVnHanh.png" className="home-cover" />
+          </div>
+          <div className="home-operator-backdrop" data-investor-layer>
+            <Asset name="dev/operator-investor-bg.png" className="home-cover" />
+          </div>
+          <div className="home-operator-logo">
+            <Asset
+              name="dev/imgLogoThiso1.png"
+              alt={showInvestor ? '' : 'THISO'}
+              eager
+            />
+            <Asset
+              name="dev/operator-investor-logo.png"
+              className="home-investor-logo"
+              alt={showInvestor ? 'Đại Quang Minh' : ''}
+              eager
+            />
+          </div>
+          <div className="home-operator-copy">
+            <div className="home-operator-description" aria-live="polite">
+              <div data-investor-layer aria-hidden={!showInvestor}>
+                <h2>Chủ đầu tư</h2>
+                <p>
+                  Đại Quang Minh theo đuổi triết lý phát triển dựa trên nền tảng
+                  hạ tầng đồng bộ và quy hoạch tổng thể. Mỗi dự án được đặt
+                  trong một cấu trúc dài hạn, nơi giá trị không chỉ hình thành ở
+                  hiện tại mà còn được bồi đắp theo thời gian.
+                </p>
+                <p>
+                  Cách tiếp cận này hướng đến việc tạo ra giá trị thật cho khách
+                  hàng, đồng thời đóng góp thiết thực cho cộng đồng và sự phát
+                  triển bền vững của xã hội và đất nước. Đó là tầm nhìn dài hạn
+                  xuyên suốt trong mọi quyết định đầu tư và phát triển.
+                </p>
+              </div>
+              <div aria-hidden={showInvestor}>
+                <h2>Đơn vị vận hành</h2>
+                <p>
+                  THISO đảm nhiệm vai trò kinh doanh, phân phối và quản lý vận
+                  hành các dự án bất động sản, đồng thời phát triển và vận hành
+                  hệ sinh thái thương mại - dịch vụ - tiện ích đô thị, với năng
+                  lực quản lý chuyên nghiệp và kinh nghiệm vận hành các tổ hợp
+                  quy mô lớn theo tiêu chuẩn cao cấp.
+                </p>
+                <p>
+                  Lấy trải nghiệm người sử dụng làm trọng tâm, THISO bảo đảm
+                  chất lượng vận hành ổn định, đồng bộ và hiệu quả, đồng thời
+                  không ngừng nâng cao chất lượng dịch vụ, góp phần gia tăng
+                  chất lượng sống cho cư dân và khách hàng.
+                </p>
+              </div>
+            </div>
+            <div className="home-operator-controls">
+              <button
+                type="button"
+                aria-label="Đơn vị trước"
+                onClick={switchOperator}
+              >
+                <Asset name="dev/img2.svg" />
+              </button>
+              <button
+                type="button"
+                aria-label="Đơn vị tiếp theo"
+                onClick={switchOperator}
+              >
+                <Asset name="dev/img2.svg" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <News />
+
+      <section
+        id="contact"
+        className="home-register"
+        data-node-id="36065:37340"
+      >
+        <Asset name="dev/imgWebSectionRegister.png" className="home-cover" />
+        <div className="home-register-panel" data-node-id="31429:21532">
+          <div className="home-register-copy">
+            <div>
+              <h2>
+                Đăng ký
+                <br />
+                nhận thông tin
+              </h2>
+              <p>
+                Đăng ký ngay để nhận thông tin chính thức
+                <br />
+                và chính sách ưu đãi mới nhất
+              </p>
+            </div>
+          </div>
+          <ContactForm />
+        </div>
+      </section>
+
+      <footer
+        className="home-footer"
+        id="footer-navigation"
+        data-node-id="31429:16904"
+      >
+        <div className="home-footer-grid">
+          <div className="home-footer-brand">
+            <a
+              className="home-footer-logo"
+              href="/"
+              aria-label="SALA – Trang chủ"
+              onClick={returnToHome}
+            >
+              <Asset name="dev/imgSalaId4C1.png" className="home-logo" />
+            </a>
+            <div className="home-socials">
+              <button type="button" data-unavailable>
+                <Asset name="dev/footer-facebook.svg" alt="Facebook" />
+              </button>
+              <button type="button" data-unavailable>
+                <Asset name="dev/imgIcon1.svg" alt="YouTube" />
+              </button>
+              <button type="button" data-unavailable>
+                <Asset name="dev/imgIcon2.svg" alt="TikTok" />
+              </button>
+            </div>
+          </div>
+          <nav aria-label="Khám phá">
+            <h3>Khám phá</h3>
+            <ul>
+              {menuItems
+                .filter((item) => !item.hideInFooter)
+                .map(
+                  ({
+                    label,
+                    href,
+                    external,
+                    footerLabel,
+                    mobileFooterLabel,
+                  }) => (
+                    <li key={label}>
+                      {href ? (
+                        <a
+                          href={href}
+                          target={external ? '_blank' : undefined}
+                          rel={external ? 'noopener' : undefined}
+                          onClick={external ? undefined : returnToHome}
+                        >
+                          {mobileFooterLabel ? (
+                            <>
+                              <span className="home-footer-desktop-label">
+                                {footerLabel ?? label}
+                              </span>
+                              <span className="home-footer-mobile-label">
+                                {mobileFooterLabel}
+                              </span>
+                            </>
+                          ) : (
+                            (footerLabel ?? label)
+                          )}
+                        </a>
+                      ) : (
+                        <button type="button" data-unavailable>
+                          {footerLabel ?? label}
+                        </button>
+                      )}
+                    </li>
+                  ),
+                )}
+            </ul>
+          </nav>
+          <div className="home-footer-contact">
+            <h3 ref={footerContactTitle}>Liên hệ</h3>
+            <address>
+              <p>
+                <Asset name="dev/imgElements3.svg" />
+                <span>
+                  <strong>Địa chỉ</strong>
+                  Sala Sales Gallery - Tầng 2, 12 Mai Chí Thọ,{' '}
+                  <br className="home-footer-address-break" />
+                  An Khánh, TP. HCM
+                </span>
+              </p>
+              <p>
+                <Asset name="dev/imgCall.svg" />
+                <span>
+                  <strong>Hotline</strong>
+                  (+84) 91 152 15 15
+                </span>
+              </p>
+              <p>
+                <Asset name="dev/footer-email.svg" />
+                <span>
+                  <strong>Email</strong>
+                  Thiso.kinhdoanhbds@thiso.vn
+                </span>
+              </p>
+            </address>
+          </div>
+        </div>
+        <div className="home-footer-legal">
+          <button type="button" data-unavailable>
+            Chính sách bảo mật
+          </button>
+          <button type="button" data-unavailable>
+            Điều khoản sử dụng
+          </button>
+          <button type="button" data-unavailable>
+            Câu hỏi thường gặp
+          </button>
+          <button
+            className="home-footer-back-top"
+            type="button"
+            aria-label="Về đầu trang"
+            onClick={backToTop}
+          >
+            <Asset name="dev/floating-caret.svg" />
+          </button>
+        </div>
+        <div className="home-footer-bottom">
+          <span>©2026 SALA Bảo lưu mọi quyền</span>
+          <span>SALA</span>
+        </div>
+      </footer>
+      <div
+        ref={floating}
+        className="home-floating"
+        data-node-id="36269:25977"
+        role="group"
+        aria-label="Liên hệ và điều hướng nhanh"
+      >
+        <div className="home-floating-action">
+          <a href="tel:+84911521515" aria-label="Gọi điện">
+            <Asset name="dev/floating-call.svg" eager />
+          </a>
+        </div>
+        <div className="home-floating-action">
+          <button type="button" aria-label="Nhắn tin" data-unavailable>
+            <Asset name="dev/floating-chat.svg" eager />
+          </button>
+        </div>
+        <div className="home-floating-action home-floating-register">
+          <a href="#contact">Đăng ký</a>
+        </div>
+      </div>
+    </main>
+  );
+}

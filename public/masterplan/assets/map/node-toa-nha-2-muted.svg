@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="-">
+<path d="M20 2C29.9411 2 38 10.0589 38 20C38 29.9411 29.9411 38 20 38C10.0589 38 2 29.9411 2 20C2 10.0589 10.0589 2 20 2Z" stroke="#838383" stroke-opacity="0.8" stroke-width="4"/>
+<foreignObject x="-26" y="-26" width="92" height="92"><div xmlns="http://www.w3.org/1999/xhtml" style="backdrop-filter:blur(15px);clip-path:url(#bgblur_0_0_6_clip_path);height:100%;width:100%"></div></foreignObject><circle id="N&#225;&#187;&#129;n k&#195;&#173;nh" opacity="0.74" data-figma-bg-blur-radius="30" cx="20" cy="20" r="16" fill="#FFFEF2"/>
+<g id="Web/Icon/Amenity">
+<path id="Vector" d="M11.6663 27.5V12.5H19.9996V15.8333H28.3329V27.5H11.6663ZM13.3329 25.8333H14.9996V24.1667H13.3329V25.8333ZM13.3329 22.5H14.9996V20.8333H13.3329V22.5ZM13.3329 19.1667H14.9996V17.5H13.3329V19.1667ZM13.3329 15.8333H14.9996V14.1667H13.3329V15.8333ZM16.6663 25.8333H18.3329V24.1667H16.6663V25.8333ZM16.6663 22.5H18.3329V20.8333H16.6663V22.5ZM16.6663 19.1667H18.3329V17.5H16.6663V19.1667ZM16.6663 15.8333H18.3329V14.1667H16.6663V15.8333ZM19.9996 25.8333H26.6663V17.5H19.9996V19.1667H21.6663V20.8333H19.9996V22.5H21.6663V24.1667H19.9996V25.8333ZM23.3329 20.8333V19.1667H24.9996V20.8333H23.3329ZM23.3329 24.1667V22.5H24.9996V24.1667H23.3329Z" fill="#838383"/>
+</g>
+</g>
+<defs>
+<clipPath id="bgblur_0_0_6_clip_path" transform="translate(26 26)"><circle cx="20" cy="20" r="16"/>
+</clipPath></defs>
+</svg>

@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="amenity-gold" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#E6CB87"/><stop offset="50%" stop-color="#E6CB87" stop-opacity=".6"/><stop offset="100%" stop-color="#E6CB87"/></linearGradient></defs>
+<g id="-">
+<path d="M20 2C29.9411 2 38 10.0589 38 20C38 29.9411 29.9411 38 20 38C10.0589 38 2 29.9411 2 20C2 10.0589 10.0589 2 20 2Z" stroke="url(#amenity-gold)" stroke-width="4"/>
+<circle id="N&#225;&#187;&#129;n k&#195;&#173;nh" cx="20" cy="20" r="16" fill="#2A1F18"/>
+<g id="Web/Icon/Amenity">
+<path id="Vector" d="M14.1671 28.3341V26.6675H19.1671V23.3341H17.5004C16.3476 23.3341 15.365 22.9279 14.5525 22.1154C13.74 21.3029 13.3337 20.3203 13.3337 19.1675C13.3337 18.3341 13.5629 17.5668 14.0212 16.8654C14.4796 16.164 15.0976 15.6536 15.8754 15.3341C16.0004 14.2925 16.4553 13.421 17.24 12.7196C18.0247 12.0182 18.9449 11.6675 20.0004 11.6675C21.056 11.6675 21.9761 12.0182 22.7608 12.7196C23.5455 13.421 24.0004 14.2925 24.1254 15.3341C24.9032 15.6536 25.5212 16.164 25.9796 16.8654C26.4379 17.5668 26.6671 18.3341 26.6671 19.1675C26.6671 20.3203 26.2608 21.3029 25.4483 22.1154C24.6358 22.9279 23.6532 23.3341 22.5004 23.3341H20.8337V26.6675H25.8337V28.3341H14.1671Z" fill="url(#amenity-gold)"/>
+</g>
+</g>
+<defs>
+<clipPath id="bgblur_0_0_6_clip_path" transform="translate(26 26)"><circle cx="20" cy="20" r="16"/>
+</clipPath></defs>
+</svg>

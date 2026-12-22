@@ -1,0 +1,13 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+<defs><linearGradient id="amenity-gold" x1="100%" y1="0%" x2="0%" y2="0%"><stop offset="0%" stop-color="#E6CB87"/><stop offset="50%" stop-color="#E6CB87" stop-opacity=".6"/><stop offset="100%" stop-color="#E6CB87"/></linearGradient></defs>
+<g id="-">
+<path d="M20 2C29.9411 2 38 10.0589 38 20C38 29.9411 29.9411 38 20 38C10.0589 38 2 29.9411 2 20C2 10.0589 10.0589 2 20 2Z" stroke="url(#amenity-gold)" stroke-width="4"/>
+<circle id="N&#225;&#187;&#129;n k&#195;&#173;nh" cx="20" cy="20" r="16" fill="#2A1F18"/>
+<g id="Web/Icon/Amenity">
+<path id="Vector" d="M27.5004 24.1667V18.4167L20.0004 22.5L10.8337 17.5L20.0004 12.5L29.1671 17.5V24.1667H27.5004ZM20.0004 27.5L14.1671 24.3333V20.1667L20.0004 23.3333L25.8337 20.1667V24.3333L20.0004 27.5Z" fill="url(#amenity-gold)"/>
+</g>
+</g>
+<defs>
+<clipPath id="bgblur_0_0_6_clip_path" transform="translate(26 26)"><circle cx="20" cy="20" r="16"/>
+</clipPath></defs>
+</svg>

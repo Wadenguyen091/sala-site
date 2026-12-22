@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Khám phá hệ sinh thái sống Sala tại Thủ Thiêm.">
+    <title>Sala — Bản giao hưởng tinh hoa</title>
+    <style>
+      #sala-bootstrap { position: fixed; z-index: 1001; inset: 0; display: grid; place-items: center; background: #f3f3ec; }
+      #sala-bootstrap img { width: min(150px, 34vw); height: auto; }
+    </style>
+    <script>
+      if (!location.hash || location.hash === '#home' || location.hash === '#home-title') {
+        const hero = document.createElement('link');
+        hero.rel = 'preload';
+        hero.as = 'image';
+        hero.href = '/assets/dev/home-hero.webp';
+        hero.fetchPriority = 'high';
+        document.head.appendChild(hero);
+      }
+    </script>
+  </head>
+  <body>
+    <div id="sala-bootstrap" aria-hidden="true">
+      <img src="/assets/dev/loading-flower.png" alt="">
+    </div>
+    <div id="root"></div>
+    <script type="module" src="/vercel-client.tsx"></script>
+  </body>
+</html>

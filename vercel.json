@@ -1,0 +1,8 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build:vercel",
+  "outputDirectory": "outputs/vercel-site",
+  "redirects": [
+    { "source": "/", "destination": "/preview.html", "permanent": false }
+  ]
+}

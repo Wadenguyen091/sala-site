@@ -1,30 +1,24 @@
-# SALA website prototype
+# Website Khu đô thị SALA
 
-Static multi-route SALA experience built from the supplied implementation spec and packaged SALA masterplan assets.
+[Preview desktop 1440 × 720 trên Vercel](https://vercel-site-xi-sandy.vercel.app/preview.html)
 
-The site intentionally does not fabricate project descriptions, amenities, events, timelines, or editorial photography. Those content slots remain explicit until verified source material is supplied.
+## Chạy bản preview local
 
-## Run locally
+Yêu cầu Node.js 22.13 trở lên và npm.
 
-Requirements: Node.js 18 or newer.
-
-```powershell
-node server.cjs
+```sh
+npm ci
+npm run build:vercel
+npx vite preview --config vite.vercel.config.ts --host 127.0.0.1 --port 4180
 ```
 
-Then open <http://127.0.0.1:4173/>.
+Mở [preview 1440 × 720](http://127.0.0.1:4180/preview.html). Bản build nằm trong `outputs/vercel-site`. Vercel dùng lệnh build và thư mục đầu ra trong `vercel.json`.
 
-The current homepage introduction section is available at
-<http://127.0.0.1:4173/#introduction>.
+## Mã nguồn
 
-## Project structure
+- `app/` chứa các section, trạng thái và chuyển động của trang.
+- `public/assets/` chứa ảnh, font và TVC. `public/masterplan/` chứa bản đồ tương tác nhúng.
+- `public/preview.html` giữ viewport desktop ở 1440 × 720 và thu nhỏ khung theo cửa sổ.
+- `vercel-client.tsx` là điểm vào của bản build Vercel.
 
-- `dist/` contains the complete static website and all bundled assets.
-- `dist/assets/app.js` contains the page markup and interactions.
-- `dist/assets/site.css` contains the site styles and responsive layouts.
-- `server.cjs` is the local static preview server.
-- `.openai/hosting.json` contains the existing static-hosting configuration.
-
-There is no build step or package installation required for the current
-prototype. Edit the files in `dist/`, restart the server when needed, and
-refresh the browser.
+Form đăng ký hiện là giao diện demo, chưa gửi dữ liệu. Dropdown dự án đã có ba lựa chọn, hiện cùng hiển thị năm dự án căn hộ do chưa có dữ liệu phân loại đã chốt.

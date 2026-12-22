@@ -1,0 +1,291 @@
+import { useEffect } from 'react';
+import type { RefObject } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import type Lenis from 'lenis';
+
+export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const main = home.current;
+    if (!main) return;
+
+    const stepping = window.matchMedia(
+      '(min-width: 761px) and (prefers-reduced-motion: no-preference)',
+    );
+    const sections = Array.from(
+      main.querySelectorAll<HTMLElement>(
+        ':scope > :is(.home-story-transition, section, footer)',
+      ),
+    );
+    const map = main.querySelector<HTMLIFrameElement>('.home-map-canvas');
+    const mapSection = map?.closest('section');
+    const registration = main.querySelector('#contact');
+    const footer = main.querySelector('#footer-navigation');
+    const nature = main.querySelector('#Values');
+    let mapWindow: Window | null = null;
+    const wheelPause = 150;
+    let lenis: Lenis | null = null;
+    let lenisRequest = 0;
+    let gliding = false;
+    let lastWheel = -Infinity;
+    let locked = false;
+    let glideOrigin = 0;
+    let glideDirection = 0;
+    let anchorFrame = 0;
+    let pendingAnchorUntil = 0;
+
+    function keepsNativeWheel(event: Event) {
+      const target = event.target as Element | null;
+      if (event instanceof WheelEvent && target?.nodeType === 1) {
+        const list = target.closest('#news-list');
+        if (list) {
+          if (event.deltaY < 0) return list.scrollTop > 1;
+          return list.scrollTop + list.clientHeight < list.scrollHeight - 1;
+        }
+      }
+      return (
+        target?.nodeType === 1 &&
+        Boolean(
+          target.closest(
+            '.home-loading, .home-menu, .unavailable-notice, input, textarea, select, [contenteditable], [role="listbox"], .mm-panel__body, .mm-ptabs__dropdown, .mm-viewer',
+          ),
+        )
+      );
+    }
+
+    function cancel() {
+      if (lenis?.isScrolling === 'smooth') {
+        lenis.stop();
+        lenis.start();
+      }
+      gliding = false;
+      locked = false;
+      cancelAnimationFrame(anchorFrame);
+      pendingAnchorUntil = 0;
+    }
+
+    function alignAnchor() {
+      if (performance.now() > pendingAnchorUntil) return;
+      cancelAnimationFrame(anchorFrame);
+      anchorFrame = requestAnimationFrame(() => {
+        const target = document.getElementById(location.hash.slice(1));
+        if (!target || !main?.contains(target)) return;
+        // Match the start of the section reached by the desktop glide.
+        const padding =
+          stepping.matches &&
+          (target === mapSection ||
+            target.id === 'projects' ||
+            target === nature ||
+            target === footer)
+            ? 0
+            : scrollPadding();
+        const difference = target.getBoundingClientRect().top - padding;
+        if (Math.abs(difference) > 2) {
+          window.scrollTo({
+            top: window.scrollY + difference,
+            behavior: 'instant',
+          });
+        }
+      });
+    }
+
+    function scrollPadding() {
+      return (
+        Number.parseFloat(
+          getComputedStyle(document.documentElement).scrollPaddingTop,
+        ) || 0
+      );
+    }
+
+    function openAnchor() {
+      cancel();
+      if (!location.hash) return;
+      pendingAnchorUntil = performance.now() + 750;
+      alignAnchor();
+    }
+
+    function glide(from: number, to: number, viewportHeight: number) {
+      if (!lenis) return;
+      const duration = Math.min(
+        0.88,
+        Math.max(0.52, 0.7 * Math.sqrt(Math.abs(to - from) / viewportHeight)),
+      );
+      glideOrigin = from;
+      glideDirection = Math.sign(to - from);
+      locked = true;
+      gliding = true;
+      lenis.scrollTo(to, {
+        duration,
+        easing: (progress) => progress * progress * (3 - 2 * progress),
+        onComplete: () => {
+          gliding = false;
+        },
+      });
+    }
+
+    function onWheel(event: WheelEvent) {
+      if (pendingAnchorUntil) {
+        pendingAnchorUntil = 0;
+        cancelAnimationFrame(anchorFrame);
+      }
+      if (
+        !lenis ||
+        event.defaultPrevented ||
+        !event.cancelable ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        document.fullscreenElement ||
+        Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
+        keepsNativeWheel(event)
+      )
+        return;
+
+      const now = performance.now();
+      const gap = now - lastWheel;
+      lastWheel = now;
+      const direction = Math.sign(event.deltaY);
+      if (
+        gliding &&
+        direction !== glideDirection &&
+        gap >= 90 &&
+        Math.abs(event.deltaY) >= 8
+      ) {
+        event.preventDefault();
+        const origin = glideOrigin;
+        cancel();
+        glide(window.scrollY, origin, window.innerHeight);
+        return;
+      }
+      if (gliding || (locked && gap < wheelPause)) {
+        event.preventDefault();
+        return;
+      }
+      locked = false;
+
+      const y = window.scrollY;
+      const height = window.innerHeight;
+      const delta =
+        event.deltaY *
+        (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
+      if (nature && direction > 0) {
+        const rail = ScrollTrigger.getById('home-story-rail');
+        const natureTop = nature.getBoundingClientRect().top + y;
+        if (rail && y >= rail.start && y < natureTop - 2) {
+          const storyReady = rail.labelToScroll('story-ready');
+          if (y >= storyReady - 2) {
+            event.preventDefault();
+            glide(y, natureTop, height);
+            return;
+          }
+          // Lenis can have scroll distance queued beyond the latest wheel delta.
+          if (Math.max(y, lenis.targetScroll) + delta >= storyReady) {
+            event.preventDefault();
+            glide(y, storyReady, height);
+            return;
+          }
+        }
+      }
+      const bounds = sections.map((section) => {
+        const rect = section.getBoundingClientRect();
+        return { top: rect.top + y, bottom: rect.bottom + y };
+      });
+      const currentIndex = bounds.findLastIndex(
+        ({ top }) => top <= y + scrollPadding() + 2,
+      );
+      const current = bounds[currentIndex];
+      const adjacent = bounds[currentIndex + direction];
+      if (!current || !adjacent) return;
+
+      const targetY =
+        direction > 0
+          ? adjacent.top
+          : Math.max(adjacent.top, adjacent.bottom - height);
+      const isLong = current.bottom - current.top > height + 24;
+      const enteringFooter =
+        direction > 0 &&
+        sections[currentIndex] === registration &&
+        sections[currentIndex + 1] === footer &&
+        current.bottom - y <= height + scrollPadding() + 2;
+      if (
+        isLong &&
+        !enteringFooter &&
+        (direction > 0 ? y + delta < adjacent.top : y + delta > current.top)
+      )
+        return;
+
+      const maxScroll =
+        document.documentElement.scrollHeight -
+        document.documentElement.clientHeight;
+      const destination = Math.max(0, Math.min(targetY, maxScroll));
+      if (Math.abs(destination - y) < 2) return;
+
+      event.preventDefault();
+      glide(y, destination, height);
+    }
+
+    function settleStoryHandoff() {
+      if (!lenis || !nature || gliding || document.fullscreenElement) return;
+      const rail = ScrollTrigger.getById('home-story-rail');
+      const y = window.scrollY;
+      const natureTop = nature.getBoundingClientRect().top + y;
+      if (!rail || y <= rail.end + 2 || y >= natureTop - 2) return;
+      const destination = lenis.direction < 0 ? rail.end : natureTop;
+      glide(y, destination, window.innerHeight);
+    }
+
+    function bindMapWheel() {
+      mapWindow?.removeEventListener('wheel', onWheel);
+      mapWindow = map?.contentDocument?.defaultView ?? null;
+      mapWindow?.addEventListener('wheel', onWheel, { passive: false });
+    }
+
+    async function syncLenis() {
+      const request = ++lenisRequest;
+      cancel();
+      lenis?.destroy();
+      lenis = null;
+      if (!stepping.matches) return;
+      const module = await import('lenis').catch(() => null);
+      if (!module || request !== lenisRequest) return;
+      lenis = new module.default({
+        autoRaf: true,
+        lerp: 0.16,
+        virtualScroll: ({ event, deltaX, deltaY }) =>
+          !event.defaultPrevented &&
+          !(event instanceof WheelEvent && (event.metaKey || event.shiftKey)) &&
+          !document.fullscreenElement &&
+          Math.abs(deltaX) < Math.abs(deltaY) &&
+          !keepsNativeWheel(event),
+      });
+      lenis.on('scroll', ScrollTrigger.update);
+    }
+
+    bindMapWheel();
+    map?.addEventListener('load', bindMapWheel);
+    window.addEventListener('wheel', onWheel, { passive: false });
+    window.addEventListener('scrollend', settleStoryHandoff);
+    window.addEventListener('pointerdown', cancel);
+    window.addEventListener('keydown', cancel);
+    window.addEventListener('resize', cancel);
+    window.addEventListener('hashchange', openAnchor);
+    ScrollTrigger.addEventListener('refresh', alignAnchor);
+    syncLenis();
+    openAnchor();
+    stepping.addEventListener('change', syncLenis);
+    return () => {
+      lenisRequest++;
+      cancel();
+      lenis?.destroy();
+      mapWindow?.removeEventListener('wheel', onWheel);
+      map?.removeEventListener('load', bindMapWheel);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('scrollend', settleStoryHandoff);
+      window.removeEventListener('pointerdown', cancel);
+      window.removeEventListener('keydown', cancel);
+      window.removeEventListener('resize', cancel);
+      window.removeEventListener('hashchange', openAnchor);
+      ScrollTrigger.removeEventListener('refresh', alignAnchor);
+      stepping.removeEventListener('change', syncLenis);
+    };
+  }, [home]);
+}
