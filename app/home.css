@@ -546,6 +546,17 @@ html:has(.sala-home)::-webkit-scrollbar {
   height: var(--home-hero-height);
   overflow: hidden;
 }
+.home-hero-full {
+  opacity: 0;
+}
+.home-hero-full[data-loaded] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-hero-full {
+    transition: opacity 240ms ease-out;
+  }
+}
 .home-hero::after,
 .home-nature::after,
 .home-news-feature::after {

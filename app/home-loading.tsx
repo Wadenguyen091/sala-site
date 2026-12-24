@@ -94,6 +94,7 @@ export function HomeLoading({ returningHome }: { returningHome: boolean }) {
       );
       return () => window.clearTimeout(hold);
     }
+    // The embedded preview is available even if the full-size image is delayed.
     const hero = document.querySelector<HTMLImageElement>(
       '.home-hero > .home-cover',
     );

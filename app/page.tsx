@@ -8,6 +8,7 @@ import { Header, Projects, News, menuItems } from './home-interactions';
 import { Nature } from './home-nature';
 import { CollectionCarousel } from './home-collection';
 import { HomeLoading } from './home-loading';
+import { heroPreview } from './home-first-paint';
 import { UnavailableNotice } from './unavailable-notice';
 import { useHomeSectionScroll } from './home-section-scroll';
 import './home.css';
@@ -122,11 +123,23 @@ export default function Home() {
             aria-labelledby="home-title"
             data-node-id="31429:19750"
           >
+            <img src={heroPreview} className="home-cover" alt="" />
             <img
               src="/assets/dev/home-hero.webp"
-              className="home-cover"
+              className="home-cover home-hero-full"
               alt=""
               fetchPriority="high"
+              decoding="async"
+              onLoad={(event) => {
+                event.currentTarget.dataset.loaded = '';
+              }}
+              onError={(event) => {
+                const image = event.currentTarget;
+                if (!image.dataset.retried) {
+                  image.dataset.retried = 'true';
+                  image.src = '/assets/dev/home-hero.webp?retry=1';
+                }
+              }}
             />
             <div className="home-hero-title">
               <h1 id="home-title" tabIndex={-1}>
