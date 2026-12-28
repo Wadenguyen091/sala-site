@@ -99,8 +99,15 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     function openAnchor() {
       cancel();
       if (!location.hash) return;
-      pendingAnchorUntil = performance.now() + 750;
+      // The lazy map can finish after fonts and the pinned story change
+      // the height above it. Recheck its anchor until the visitor interacts.
+      pendingAnchorUntil =
+        performance.now() + (location.hash === '#location' ? 12000 : 750);
       alignAnchor();
+    }
+
+    function alignMapAnchor() {
+      if (location.hash === '#location') alignAnchor();
     }
 
     function glide(from: number, to: number, viewportHeight: number) {
@@ -262,6 +269,9 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
 
     bindMapWheel();
     map?.addEventListener('load', bindMapWheel);
+    map?.addEventListener('load', alignMapAnchor);
+    document.fonts.addEventListener('loadingdone', alignMapAnchor);
+    window.addEventListener('load', alignMapAnchor);
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('scrollend', settleStoryHandoff);
     window.addEventListener('pointerdown', cancel);
@@ -278,6 +288,9 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       lenis?.destroy();
       mapWindow?.removeEventListener('wheel', onWheel);
       map?.removeEventListener('load', bindMapWheel);
+      map?.removeEventListener('load', alignMapAnchor);
+      document.fonts.removeEventListener('loadingdone', alignMapAnchor);
+      window.removeEventListener('load', alignMapAnchor);
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scrollend', settleStoryHandoff);
       window.removeEventListener('pointerdown', cancel);
