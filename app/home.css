@@ -28,7 +28,9 @@ html:has(.sala-home)::-webkit-scrollbar {
   --home-gold: #ad8855;
   --home-gutter: clamp(20px, 2.78vw, 64px);
   --home-serif: 'Cerigo Std VU', 'Palatino Linotype', Georgia, serif;
-  --floating-control-size: 48px;
+  --floating-edge: 16px;
+  --floating-action-size: 80px;
+  --floating-control-size: 52px;
   color: var(--foreground);
 }
 
@@ -39,13 +41,12 @@ html:has(.sala-home)::-webkit-scrollbar {
 
 .home-floating {
   position: fixed;
-  right: calc(24px + env(safe-area-inset-right, 0px));
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  right: calc(var(--floating-edge) + env(safe-area-inset-right, 0px));
+  bottom: calc(var(--floating-edge) + env(safe-area-inset-bottom, 0px));
   translate: 0 var(--floating-footer-offset, 0px);
   z-index: 10;
   display: grid;
   justify-items: end;
-  gap: 20px;
   pointer-events: none;
 }
 .home-floating[data-retracted] {
@@ -55,12 +56,28 @@ html:has(.sala-home)::-webkit-scrollbar {
 .sala-home:has(.home-loading) .home-floating {
   visibility: hidden;
 }
-.home-floating-register {
+.home-floating-action {
   position: relative;
-  padding: 4px;
+  display: grid;
+  place-items: center;
+  padding-inline: 14px;
+  height: var(--floating-action-size);
+}
+.home-floating-action::before,
+.home-floating-action::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
   border: 1px solid #e1cfa633;
+  border-radius: 50%;
+}
+.home-floating-register::before,
+.home-floating-register::after {
   border-radius: 1000px;
-  box-shadow: 0 0 0 2px #0000000d;
+}
+.home-floating-action::after {
+  inset: 0;
+  border-color: #e1cfa60a;
 }
 .home-floating-action > :is(a, button) {
   position: relative;
@@ -70,18 +87,21 @@ html:has(.sala-home)::-webkit-scrollbar {
   width: var(--floating-control-size);
   height: var(--floating-control-size);
   padding: 0;
-  border: 1px solid #e1cfa633;
-  border-radius: 1000px;
-  background: #bc8e49;
+  border: 0;
+  border-radius: 50%;
+  background: #f1e8d4;
+  backdrop-filter: blur(10px);
   pointer-events: auto;
 }
 .home-floating-register > a {
-  width: 114px;
-  color: var(--home-paper);
-  font: 400 18px/1.2 var(--font-sala);
-  text-box: trim-both cap alphabetic;
-  text-decoration: none;
+  width: 88px;
+  border-radius: 1000px;
+  color: #947962;
+  font: 400 14px/1.2 var(--font-sala);
   white-space: nowrap;
+}
+.home-floating-action img {
+  object-fit: contain;
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-floating {
@@ -89,13 +109,15 @@ html:has(.sala-home)::-webkit-scrollbar {
       transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
       opacity 220ms ease;
   }
-  .home-floating-register::after {
-    content: '';
-    position: absolute;
-    inset: -1px;
-    border: 1px solid #e1cfa633;
-    border-radius: inherit;
-    animation: home-floating-ripple 2.2s ease-out infinite;
+  .home-floating-action::after {
+    animation: home-floating-ripple 2.2s ease-out var(--floating-delay, 0ms)
+      infinite;
+  }
+  .home-floating-action:nth-child(2) {
+    --floating-delay: 300ms;
+  }
+  .home-floating-action:nth-child(3) {
+    --floating-delay: 600ms;
   }
   .home-floating-action > :is(a, button) {
     transition: scale 180ms ease-out;
@@ -119,10 +141,13 @@ html:has(.sala-home)::-webkit-scrollbar {
   }
 }
 @media (max-width: 760px) {
+  .sala-home {
+    --floating-edge: 16px;
+  }
   .home-floating {
     top: 50%;
     bottom: auto;
-    margin-top: -97px;
+    margin-top: calc(-1.5 * var(--floating-action-size));
   }
   .home-hero .home-hero-title {
     bottom: calc(max(0px, 420px - 100svh) + 48px);
