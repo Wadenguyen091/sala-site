@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
+import { PenLine } from 'lucide-react';
 import { Asset } from './sections';
 import { HomeStory } from './home-story';
 import { HomeMap } from './home-map';
@@ -499,22 +500,26 @@ export default function Home() {
       <div
         ref={floating}
         className="home-floating"
-        data-node-id="36269:25977"
         role="group"
         aria-label="Liên hệ và điều hướng nhanh"
       >
         <div className="home-floating-action">
           <a href="tel:+84911521515" aria-label="Gọi điện">
+            <span>Gọi điện</span>
             <Asset name="dev/floating-call.svg" eager />
           </a>
         </div>
         <div className="home-floating-action">
           <button type="button" aria-label="Nhắn tin" data-unavailable>
+            <span>Nhắn tin</span>
             <Asset name="dev/floating-chat.svg" eager />
           </button>
         </div>
         <div className="home-floating-action home-floating-register">
-          <a href="#contact">Đăng ký</a>
+          <a href="#contact" aria-label="Đăng ký">
+            <span>Đăng ký</span>
+            <PenLine size={20} strokeWidth={1.8} aria-hidden="true" />
+          </a>
         </div>
       </div>
     </main>
