@@ -60,7 +60,6 @@ html:has(.sala-home)::-webkit-scrollbar {
   position: relative;
   display: grid;
   place-items: center;
-  width: var(--floating-action-size);
   padding-inline: 14px;
   height: var(--floating-action-size);
 }
@@ -81,10 +80,12 @@ html:has(.sala-home)::-webkit-scrollbar {
   z-index: 1;
   display: grid;
   place-items: center;
-  width: 100%;
+  --floating-label-opacity: 0;
+  width: var(--floating-control-size);
   height: var(--floating-control-size);
-  justify-items: end;
-  overflow: hidden;
+  overflow: clip;
+  font: 400 14px/1.2 var(--font-sala);
+  white-space: nowrap;
   padding: 0;
   border: 0;
   border-radius: 1000px;
@@ -94,45 +95,33 @@ html:has(.sala-home)::-webkit-scrollbar {
   pointer-events: auto;
 }
 .home-floating-register > a {
-  background: #3d312a;
+  background: var(--heading);
   color: var(--home-paper);
+  backdrop-filter: none;
   text-decoration: none;
 }
-.home-floating-action :is(img, svg) {
-  position: absolute;
-  right: calc(var(--floating-control-size) / 2);
-  translate: 50% 0;
+.home-floating-action > :is(a, button) > * {
+  grid-area: 1 / 1;
+}
+.home-floating-action img {
   object-fit: contain;
+  opacity: calc(1 - var(--floating-label-opacity));
+}
+.home-floating-register > a > img {
+  filter: brightness(0) invert();
 }
 .home-floating-action span {
-  position: absolute;
-  right: 48px;
-  font: 400 16px/1.2 var(--font-sala);
-  white-space: nowrap;
-  opacity: 0;
-  translate: 8px 0;
+  opacity: var(--floating-label-opacity);
 }
-.home-floating-action:has(> :is(:hover, :focus-visible)) {
-  width: 164px;
-}
-.home-floating-action > :is(:hover, :focus-visible) span {
-  opacity: 1;
-  translate: 0;
+.home-floating-action > :is(a, button):is(:hover, :focus-visible) {
+  --floating-label-opacity: 1;
+  width: 88px;
 }
 @media (prefers-reduced-motion: no-preference) {
   .home-floating {
     transition:
       transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
       opacity 220ms ease;
-  }
-  .home-floating-action {
-    transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .home-floating-action span {
-    transition: opacity 140ms ease, translate 240ms ease-out;
-  }
-  .home-floating-action > :is(:hover, :focus-visible) span {
-    transition-delay: 65ms;
   }
   .home-floating-action::after {
     animation: home-floating-ripple 2.2s ease-out var(--floating-delay, 0ms)
@@ -145,7 +134,12 @@ html:has(.sala-home)::-webkit-scrollbar {
     --floating-delay: 600ms;
   }
   .home-floating-action > :is(a, button) {
-    transition: scale 180ms ease-out;
+    transition:
+      width 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      scale 180ms ease-out;
+  }
+  .home-floating-action > :is(a, button) > * {
+    transition: opacity 140ms ease-out;
   }
   .home-floating-action > :is(a, button):active {
     scale: 0.94;
@@ -1390,14 +1384,14 @@ html:has(.home-menu[open]) {
   opacity: 0.5;
   mask: url('/assets/dev/imgViewSellectDAn1.svg') center / 100% 100% no-repeat;
 }
-.home-intro-map-art::after {
+.home-intro-map-art:has(.home-intro-map-full[data-loaded])::after {
   content: '';
   position: absolute;
   inset: 0;
   background: #b46800;
   mix-blend-mode: hue;
   /* Use the source image's alpha so the tint never draws an empty map. */
-  mask: url('/assets/dev/about-map.webp') 41.63% 53.23% / 224.98% 221.97%
+  mask: url('/assets/dev/about-map-2600.webp') 41.63% 53.23% / 224.98% 221.97%
     no-repeat;
 }
 .home-intro-map-art img {
@@ -1408,6 +1402,10 @@ html:has(.home-menu[open]) {
   left: -52.03%;
   top: -64.93%;
   object-fit: cover;
+}
+.home-intro-map-full:not([data-loaded]),
+.home-intro-map-art:has(.home-intro-map-full[data-loaded]) > img:first-child {
+  opacity: 0;
 }
 .home-intro-outline {
   position: absolute;
@@ -2785,7 +2783,7 @@ html:has(.home-menu[open]) {
   aspect-ratio: 1312 / 722;
 }
 .home-opening-map .home-map-marker {
-  top: 42.67%;
+  top: 37.67%;
   left: 50.61%;
   width: 11.89%;
 }
@@ -2826,7 +2824,7 @@ html:has(.home-menu[open]) {
     transform: translateX(-50%);
   }
   .home-opening-map .home-map-marker {
-    top: 34.25%;
+    top: 28.25%;
     left: 50.98%;
     width: 18.42%;
     --marker-border: 2px;

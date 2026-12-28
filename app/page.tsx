@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { PenLine } from 'lucide-react';
 import { Asset } from './sections';
 import { HomeStory } from './home-story';
 import { HomeMap } from './home-map';
@@ -9,7 +8,7 @@ import { Header, Projects, News, menuItems } from './home-interactions';
 import { Nature } from './home-nature';
 import { CollectionCarousel } from './home-collection';
 import { HomeLoading } from './home-loading';
-import { heroPreview } from './home-first-paint';
+import { firstPaintAssets, heroPreview } from './home-first-paint';
 import { UnavailableNotice } from './unavailable-notice';
 import { useHomeSectionScroll } from './home-section-scroll';
 import './home.css';
@@ -172,9 +171,18 @@ export default function Home() {
         openingMap={
           <div className="home-intro-map">
             <div className="home-intro-map-art">
-              <img
-                src="/assets/dev/about-map.webp"
+              <Asset
+                name="dev/about-map-preview.webp"
                 alt="Bản đồ khu vực Sala"
+                eager
+              />
+              <img
+                src="/assets/dev/about-map-2600.webp"
+                className="home-intro-map-full"
+                alt=""
+                onLoad={(event) => {
+                  event.currentTarget.dataset.loaded = '';
+                }}
                 loading="lazy"
                 decoding="async"
                 fetchPriority="low"
@@ -183,17 +191,16 @@ export default function Home() {
             <picture className="home-intro-outline">
               <source
                 media="(max-width: 760px)"
-                srcSet="/assets/dev/about-map-mobile-outline.svg"
+                srcSet={firstPaintAssets['dev/about-map-mobile-outline.svg']}
               />
               <Asset name="dev/imgVector2238.svg" eager />
             </picture>
             <span className="home-map-marker" data-node-id="28949:32075">
               <span className="home-map-marker-art">
-                <img
-                  src="/assets/dev/about-map-flower-96.png"
-                  srcSet="/assets/dev/about-map-flower-192.png 2x, /assets/dev/imgPatternSala3.png 3x"
-                  alt=""
+                <Asset
+                  name="dev/about-map-flower.webp"
                   className="home-marker-flower"
+                  eager
                 />
                 <Asset
                   name="dev/about-map-pin-tip.svg"
@@ -505,20 +512,20 @@ export default function Home() {
       >
         <div className="home-floating-action">
           <a href="tel:+84911521515" aria-label="Gọi điện">
-            <span>Gọi điện</span>
             <Asset name="dev/floating-call.svg" eager />
+            <span aria-hidden="true">Gọi điện</span>
           </a>
         </div>
         <div className="home-floating-action">
           <button type="button" aria-label="Nhắn tin" data-unavailable>
-            <span>Nhắn tin</span>
             <Asset name="dev/floating-chat.svg" eager />
+            <span aria-hidden="true">Nhắn tin</span>
           </button>
         </div>
         <div className="home-floating-action home-floating-register">
           <a href="#contact" aria-label="Đăng ký">
-            <span>Đăng ký</span>
-            <PenLine size={20} strokeWidth={1.8} aria-hidden="true" />
+            <Asset name="dev/floating-register.svg" eager />
+            <span aria-hidden="true">Đăng ký</span>
           </a>
         </div>
       </div>

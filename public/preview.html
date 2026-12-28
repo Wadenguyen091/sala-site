@@ -22,15 +22,11 @@
       position: absolute;
       inset: 0;
       display: grid;
-      place-content: center;
-      justify-items: center;
-      gap: 12px;
+      place-items: center;
       background: #f3f3ec;
-      color: #675145;
     }
-    #preview-wait[hidden], #preview-retry[hidden] { display: none; }
+    #preview-wait[hidden] { display: none; }
     #preview-wait img { width: clamp(52px, 11vw, 120px); height: auto; }
-    #preview-retry { border: 1px solid #af9e88; padding: 8px 14px; color: inherit; background: transparent; cursor: pointer; }
   </style>
 </head>
 <body>
@@ -39,12 +35,10 @@
     <output id="scale" aria-live="polite"></output>
   </header>
   <main>
-    <div id="frame">
+    <div id="frame" aria-busy="true">
       <iframe title="Preview website SALA" width="1440" height="720" allowfullscreen></iframe>
-      <div id="preview-wait">
+      <div id="preview-wait" aria-hidden="true">
         <img src="/assets/dev/loading-flower.png" alt="" width="568" height="586">
-        <span id="preview-status" role="status">Đang mở SALA…</span>
-        <button id="preview-retry" type="button" hidden>Tải lại</button>
       </div>
     </div>
   </main>
@@ -54,35 +48,18 @@
     const iframe = frame.querySelector('iframe');
     const scaleLabel = document.querySelector('#scale');
     const waiting = document.querySelector('#preview-wait');
-    const status = document.querySelector('#preview-status');
-    const retry = document.querySelector('#preview-retry');
-    let loadTimeout;
     const url = new URL(location.href);
     url.searchParams.delete('width');
     url.searchParams.delete('height');
     if (url.href !== location.href) history.replaceState(history.state, '', url);
     const target = new URL('/index.html', location.origin);
 
-    function openPreview() {
-      waiting.hidden = false;
-      retry.hidden = true;
-      status.textContent = 'Đang mở SALA…';
-      target.hash = location.hash;
-      iframe.src = target.href;
-      clearTimeout(loadTimeout);
-      loadTimeout = setTimeout(() => {
-        status.textContent = 'Preview đang tải chậm.';
-        retry.hidden = false;
-      }, 12000);
-    }
-
     window.addEventListener('message', (event) => {
       if (event.origin !== location.origin || event.source !== iframe.contentWindow ||
           event.data !== 'sala-preview-ready') return;
-      clearTimeout(loadTimeout);
       waiting.hidden = true;
+      frame.removeAttribute('aria-busy');
     });
-    retry.addEventListener('click', openPreview);
     window.addEventListener('hashchange', () => {
       if (iframe.contentWindow) iframe.contentWindow.location.hash = location.hash;
     });
@@ -95,7 +72,8 @@
 
     new ResizeObserver(resizePreview).observe(frame);
     resizePreview();
-    openPreview();
+    target.hash = location.hash;
+    iframe.src = target.href;
   </script>
 </body>
 </html>
