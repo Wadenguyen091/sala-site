@@ -1813,7 +1813,12 @@
   P.zoomBy = function (f, px, py, animate) {
     if (this.busy) return;
     if (this.roadLabel) this.roadLabel.classList.remove('is-visible');
-    var map = this.active, c = this.layers[map].cam;
+    var map = this.active, layer = this.layers[map], c = layer.cam;
+    // A wheel gesture takes over from a previous button zoom or drag inertia.
+    if (!animate && layer.tween) {
+      layer.tween.kill();
+      layer.tween = null;
+    }
     if (px == null) { px = (this.fw - this.padRight) / 2; py = this.fh / 2; }
     var s = this.clampCam(map, { s: c.s * f, tx: 0, ty: 0 }).s;
     var cam = this.clampCam(map, { s: s, tx: px - (px - c.tx) * (s / c.s), ty: py - (py - c.ty) * (s / c.s) });
@@ -1931,15 +1936,19 @@
       }, { passive: false });
       stage.addEventListener('touchend', function (e) { if (e.touches.length < 2) { t0 = null; setTimeout(function () { self.suppress = false; }, 50); } });
     } else {
-      stage.addEventListener('wheel', function (e) {
-        if (self.busy) return;
-        var p = local(e), dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-        e.preventDefault();
-        var pinch = e.ctrlKey && Math.abs(dy) < 40;
-        self.zoomBy(Math.exp(-clamp(dy, -120, 120) * (pinch ? 0.012 : 0.0022)), p.x, p.y, false);
-      }, { passive: false });
       stage.addEventListener('dblclick', function (e) { var p = local(e); self.zoomBy(1.6, p.x, p.y, true); });
     }
+
+    // The homepage keeps its embed flag even after entering fullscreen.
+    stage.addEventListener('wheel', function (e) {
+      if (coop && !document.fullscreenElement && !document.webkitFullscreenElement) return;
+      if (self.busy || e.defaultPrevented || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      e.preventDefault();
+      var p = local(e);
+      var dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? self.fh : 1);
+      var pinch = e.ctrlKey && Math.abs(dy) < 40;
+      self.zoomBy(Math.exp(-clamp(dy, -120, 120) * (pinch ? 0.012 : 0.0022)), p.x, p.y, false);
+    }, { passive: false });
 
     var rt;
     function onR() { clearTimeout(rt); rt = setTimeout(function () { self.onResize(); }, 120); }
