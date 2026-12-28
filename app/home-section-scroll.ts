@@ -32,6 +32,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     let glideDirection = 0;
     let anchorFrame = 0;
     let pendingAnchorUntil = 0;
+    const anchorLayout = new ResizeObserver(alignMapAnchor);
 
     function keepsNativeWheel(event: Event) {
       const target = event.target as Element | null;
@@ -59,12 +60,16 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       }
       gliding = false;
       locked = false;
+      anchorLayout.disconnect();
       cancelAnimationFrame(anchorFrame);
       pendingAnchorUntil = 0;
     }
 
     function alignAnchor() {
-      if (performance.now() > pendingAnchorUntil) return;
+      if (performance.now() > pendingAnchorUntil) {
+        anchorLayout.disconnect();
+        return;
+      }
       cancelAnimationFrame(anchorFrame);
       anchorFrame = requestAnimationFrame(() => {
         const target = document.getElementById(location.hash.slice(1));
@@ -103,6 +108,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       // the height above it. Recheck its anchor until the visitor interacts.
       pendingAnchorUntil =
         performance.now() + (location.hash === '#location' ? 12000 : 750);
+      if (location.hash === '#location' && main) anchorLayout.observe(main);
       alignAnchor();
     }
 
@@ -131,6 +137,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
 
     function onWheel(event: WheelEvent) {
       if (pendingAnchorUntil) {
+        anchorLayout.disconnect();
         pendingAnchorUntil = 0;
         cancelAnimationFrame(anchorFrame);
       }
@@ -231,6 +238,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     }
 
     function settleStoryHandoff() {
+      alignMapAnchor();
       if (!lenis || !nature || gliding || document.fullscreenElement) return;
       const rail = ScrollTrigger.getById('home-story-rail');
       const y = window.scrollY;
