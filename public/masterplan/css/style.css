@@ -377,7 +377,7 @@ img { display: block; }
 .mm-legend__panel small { display: block; font-size: 10px; }
 .mm-legend__symbol {
   width: 62px; height: var(--symbol-height);
-  background: url('../assets/map/legend-figma.png') -17.16px calc(var(--symbol-top) - .1px) / 202.16px 254.2px no-repeat;
+  background: url('../assets/map/legend-symbols.webp') -17.16px calc(var(--symbol-top) - .1px) / 80px 254px no-repeat;
   mix-blend-mode: multiply;
 }
 .mm-frame.is-compact-map .mm-legend {

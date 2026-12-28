@@ -242,7 +242,16 @@
   }
   function icon(svg, cls) { return '<span class="svg-icon' + (cls ? ' ' + cls : '') + '">' + svg + '</span>'; }
   function popoverIcon(name) { return '<img src="assets/map/popover-' + name + '.svg" alt="">'; }
-  function toolIcon(name) { return '<span class="mm-tool-icon" aria-hidden="true"><img src="assets/map/tool-' + name + '.svg" alt=""></span>'; }
+  var tools = {
+    plus: 'assets/map/tool-plus.svg',
+    minus: 'assets/map/tool-minus.svg',
+    'reset-centered': 'assets/map/tool-reset-centered.svg',
+    expand: 'assets/map/tool-expand.svg',
+    back: 'assets/map/tool-back.svg'
+  };
+  function toolIcon(name) {
+    return '<span class="mm-tool-icon" aria-hidden="true"><img src="' + tools[name] + '" alt=""></span>';
+  }
   function viewModeIcon(name) {
     var src = 'assets/map/mode-' + name;
     return '<span class="mm-option-icon" aria-hidden="true"><img src="' + src + '.svg" alt="">' +
@@ -425,7 +434,7 @@
     frame.appendChild(this.legend);
 
     var bar = this.ptabs = el('div', 'mm-ptabs',
-      '<button type="button" class="mm-ptabs__trigger" aria-expanded="false"><span class="mm-ptabs__emblem" aria-hidden="true"><img src="assets/map/sala-pin-pattern.png" alt=""></span>' +
+      '<button type="button" class="mm-ptabs__trigger" aria-expanded="false"><span class="mm-ptabs__emblem" aria-hidden="true"><img src="assets/map/sala-pin-pattern.webp" alt=""></span>' +
         '<span class="mm-ptabs__label">Tổng quan</span><img class="mm-ptabs__chevron" src="assets/map/view-switch-chevron.svg" alt=""></button>' +
       '<div class="mm-ptabs__dropdown" hidden inert><div class="mm-ptabs__choices" role="group" aria-label="Chế độ bản đồ">' +
         '<button type="button" data-go="amenity"><span>Tiện ích</span></button>' +
@@ -568,7 +577,7 @@
     zone.prepend(boundary);
     zone.appendChild(el('span', 'mm-sala-flower',
       '<span class="mm-sala-ripple"></span><span class="mm-sala-ripple"></span>' +
-      '<span class="mm-sala-flower__badge"><img src="assets/map/sala-pin-pattern.png" alt=""></span>'));
+      '<span class="mm-sala-flower__badge"><img src="assets/map/sala-pin-pattern.webp" alt=""></span>'));
     if (OV_VECTOR) this.buildOvLabels();
   };
 
