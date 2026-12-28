@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { FocusEvent, MouseEventHandler, PointerEvent } from 'react';
 import { Select } from '@base-ui/react/select';
 import { projectPreviews } from './home-project-previews';
+import { SceneImage } from './home-scene-image';
 import { Asset } from './sections';
 import { HeaderLanguage, type HeaderLanguageValue } from './header-language';
 
@@ -48,8 +49,6 @@ export function Header({
   const [menuOpen, setMenuOpen] = useState(false);
   const [menuLoaded, setMenuLoaded] = useState(false);
   const [previewIndex, setPreviewIndex] = useState(0);
-  const [backgroundIndex, setBackgroundIndex] = useState(0);
-  const backgrounds = useRef<(HTMLImageElement | null)[]>([]);
   const [language, setLanguage] = useState<HeaderLanguageValue>('VN');
 
   useEffect(() => {
@@ -110,13 +109,6 @@ export function Header({
     return () => window.clearTimeout(preload);
   }, [menuOpen, menuLoaded]);
 
-  useEffect(() => {
-    const image = backgrounds.current[previewIndex];
-    if (previewIndex === 0 || (image?.complete && image.naturalWidth > 0)) {
-      setBackgroundIndex(previewIndex);
-    }
-  }, [previewIndex]);
-
   const returnFromMenu: MouseEventHandler<HTMLAnchorElement> = (event) => {
     onReturnHome(event);
     if (event.defaultPrevented) menu.current?.close();
@@ -165,7 +157,6 @@ export function Header({
               aria-expanded={menuOpen}
               onClick={() => {
                 setPreviewIndex(0);
-                setBackgroundIndex(0);
                 menu.current?.showModal();
                 setMenuOpen(true);
               }}
@@ -192,27 +183,12 @@ export function Header({
           {menuBackgrounds
             .slice(0, menuLoaded ? menuBackgrounds.length : 1)
             .map(([desktop, mobile], index) => (
-              <picture
+              <div
                 key={desktop}
-                data-visible={index === 0 || index === backgroundIndex}
+                data-visible={index === 0 || index === previewIndex}
               >
-                <source
-                  media="(max-width: 760px)"
-                  srcSet={`/assets/dev/${mobile}`}
-                />
-                <img
-                  ref={(image) => {
-                    backgrounds.current[index] = image;
-                  }}
-                  src={`/assets/dev/${desktop}`}
-                  alt=""
-                  decoding="async"
-                  fetchPriority="low"
-                  onLoad={() => {
-                    if (index === previewIndex) setBackgroundIndex(index);
-                  }}
-                />
-              </picture>
+                <SceneImage name={'dev/' + desktop} mobile={'dev/' + mobile} />
+              </div>
             ))}
         </div>
         <div className="home-menu-header">
@@ -250,12 +226,6 @@ export function Header({
                   if (!nav?.contains(event.relatedTarget)) setPreviewIndex(0);
                 }
 
-                const item = (
-                  <>
-                    <span>{String(index + 1).padStart(2, '0')}</span>
-                    {label}
-                  </>
-                );
                 return (
                   <li
                     key={label}
@@ -281,7 +251,7 @@ export function Header({
                             : returnFromMenu
                         }
                       >
-                        {item}
+                        {label}
                       </a>
                     ) : (
                       <button
@@ -291,7 +261,7 @@ export function Header({
                         onFocus={onFocus}
                         onBlur={onBlur}
                       >
-                        {item}
+                        {label}
                       </button>
                     )}
                   </li>

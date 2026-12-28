@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { SceneImage } from './home-scene-image';
 import { Asset } from './sections';
 
 const slides = [
   {
-    image: 'dev/imgNnAmTNhien.png',
+    image: 'dev/values-nature.webp',
     alt: 'Mặt nước và nhạc nước giữa khu đô thị SALA',
     title: 'Nền âm tự nhiên',
     description:
@@ -49,10 +50,10 @@ export function Nature() {
           key={image}
         >
           <div className="home-nature-backdrop" aria-hidden="true">
-            <Asset name={image} className="home-cover" />
+            <SceneImage name={image} />
           </div>
           <div className="home-nature-foreground">
-            <Asset name={image} alt={alt} className="home-cover" />
+            <SceneImage name={image} alt={alt} />
           </div>
         </div>
       ))}

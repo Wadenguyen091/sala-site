@@ -28,6 +28,8 @@ export default function Home() {
     const controls = floating.current;
     if (!page || !title || !controls) return;
 
+    const rail = page.querySelector('.home-rail');
+    const film = page.querySelector('#film');
     const layer = page.querySelector('#Values');
     const map = page.querySelector('#location');
     let frame = 0;
@@ -35,11 +37,16 @@ export default function Home() {
     const update = () => {
       frame = 0;
       const middle = window.innerHeight / 2;
+      const video = film?.getBoundingClientRect();
+      const filmVisible = rail?.classList.contains('home-rail-pinned')
+        ? rail.hasAttribute('data-film-visible')
+        : video && video.top <= middle && video.bottom > middle;
       const hide = Boolean(
-        layer &&
-        map &&
-        layer.getBoundingClientRect().top <= middle &&
-        map.getBoundingClientRect().bottom > middle,
+        filmVisible ||
+        (layer &&
+          map &&
+          layer.getBoundingClientRect().top <= middle &&
+          map.getBoundingClientRect().bottom > middle),
       );
       controls.inert = hide;
       controls.toggleAttribute('data-retracted', hide);
@@ -58,11 +65,16 @@ export default function Home() {
 
     const observer = new ResizeObserver(schedule);
     observer.observe(page);
+    const filmObserver = new MutationObserver(schedule);
+    if (rail) {
+      filmObserver.observe(rail, { attributeFilter: ['data-film-visible'] });
+    }
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
     update();
     return () => {
       observer.disconnect();
+      filmObserver.disconnect();
       window.cancelAnimationFrame(frame);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);

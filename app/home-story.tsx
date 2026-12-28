@@ -346,6 +346,10 @@ export function HomeStory({
           timeline.eventCallback('onUpdate', () => {
             const covered =
               timeline.time() >= timeline.labels['utilities-cover'] + coverBeat;
+            const visible = timeline.time() > 0 && !covered;
+            if (visible !== viewport.hasAttribute('data-film-visible')) {
+              viewport.toggleAttribute('data-film-visible', visible);
+            }
             if (covered === filmCovered.current) return;
             filmCovered.current = covered;
             updateFilmPlayback.current();
@@ -429,6 +433,7 @@ export function HomeStory({
             loadingCurve.abort();
             filmCovered.current = false;
             updateFilmPlayback.current();
+            viewport.removeAttribute('data-film-visible');
             viewport.classList.remove('home-rail-pinned');
           };
         },

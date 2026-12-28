@@ -746,7 +746,7 @@ html:has(.home-menu[open]) {
   background: transparent;
 }
 .home-menu-backdrops,
-.home-menu-backdrops picture,
+.home-menu-backdrops > div,
 .home-menu-backdrops::after {
   position: absolute;
   inset: 0;
@@ -756,19 +756,30 @@ html:has(.home-menu[open]) {
   position: fixed;
   overflow: hidden;
 }
-.home-menu-backdrops picture {
+.home-menu-backdrops > div {
   opacity: 0;
   transition: opacity 320ms ease-in-out;
 }
-.home-menu-backdrops picture[data-visible='true'] {
+.home-menu-backdrops > div[data-visible='true'] {
   opacity: 1;
+}
+.home-scene-full {
+  opacity: 0;
+}
+.home-scene-full[data-loaded] {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .home-scene-full {
+    transition: opacity 240ms ease;
+  }
 }
 .home-menu-backdrops img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.home-menu-backdrops picture:first-child img {
+.home-menu-backdrops > div:first-child img {
   position: absolute;
   top: -50%;
   height: 200%;
@@ -778,11 +789,10 @@ html:has(.home-menu[open]) {
   content: '';
   background:
     linear-gradient(133.78deg, #3e3129 5.37%, #3e312900 79%),
-    linear-gradient(249.87deg, #3e3129f5 14.98%, #3e312900 70%),
-    linear-gradient(#3d312a33, #3d312a33);
+    linear-gradient(249.87deg, #3e3129f5 14.98%, #3e312900 70%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .home-menu-backdrops picture {
+  .home-menu-backdrops > div {
     transition: none;
   }
 }
@@ -839,8 +849,8 @@ html:has(.home-menu[open]) {
   align-items: center;
   justify-content: space-between;
   padding-left: clamp(20px, 4.444444vw, 64px);
-  background: linear-gradient(to right, #faf7f000, #e1cfa633);
-  backdrop-filter: blur(20px);
+  background: linear-gradient(to left, #38383833, #38383800 54.33%);
+  box-shadow: inset 0 -1px #e1cfa633;
 }
 .home-menu-header > a {
   display: grid;
@@ -853,9 +863,6 @@ html:has(.home-menu[open]) {
   height: 60px;
   object-fit: contain;
 }
-.home-menu-actions .header-language summary {
-  backdrop-filter: none;
-}
 .home-menu-actions,
 .home-menu-socials {
   display: flex;
@@ -867,15 +874,16 @@ html:has(.home-menu[open]) {
   height: 80px;
   padding: 0 24px;
   border: 0;
-  border-inline: 1px solid #e1cfa633;
+  border-left: 1px solid #e1cfa633;
+  backdrop-filter: blur(16.75px);
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 18px;
 }
-.home-menu-actions img {
-  width: 16px;
-  height: 16px;
+.home-menu-actions > button img {
+  width: 24px;
+  height: 24px;
 }
 .home-menu-content {
   position: relative;
@@ -896,7 +904,6 @@ html:has(.home-menu[open]) {
 .home-menu-item {
   display: flex;
   align-items: center;
-  gap: 16px;
   min-height: 72px;
   padding: 8px 32px 8px 64px;
   font-size: 32px;
@@ -910,11 +917,6 @@ html:has(.home-menu[open]) {
   color: inherit;
   font-family: inherit;
   text-align: left;
-}
-.home-menu-item > span {
-  flex: 0 0 21px;
-  color: #947962;
-  font-size: 18px;
 }
 .home-menu-content li[data-preview='true'] .home-menu-item {
   background: linear-gradient(to right, #3e312900, #715c5066);
@@ -948,8 +950,8 @@ html:has(.home-menu[open]) {
   .home-menu-backdrops::after {
     background: linear-gradient(to bottom, #3d312af2 47.26%, #3d312aa8);
   }
-  .home-menu-backdrops picture:first-child img {
-    position: static;
+  .home-menu-backdrops > div:first-child img {
+    top: 0;
     height: 100%;
     object-fit: cover;
   }
