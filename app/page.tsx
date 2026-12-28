@@ -499,7 +499,7 @@ export default function Home() {
       <div
         ref={floating}
         className="home-floating"
-        data-node-id="36269:25977"
+        data-node-id="30947:165"
         role="group"
         aria-label="Liên hệ và điều hướng nhanh"
       >
