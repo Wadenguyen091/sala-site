@@ -1210,16 +1210,13 @@
     });
     svg.innerHTML = defs + '</defs>';
     this.spot = svgEl('rect', { class: 'mm-spot', width: W, height: H, fill: '#000', mask: 'url(#' + spotId + '-mask)' });
-    svg.appendChild(this.spot);
-    var spotMask = svg.querySelector('#' + spotId + '-mask');
+    var spotMask = this.spotMask = svg.querySelector('#' + spotId + '-mask');
     G.set(this.spot, { opacity: 0 });
 
     /* roads — same logic as the overview: hover dims the map, lights the road, fades the other comets */
     var gRoads = svgEl('g', { class: 'mm-roads', id: 'mm-shared-road-paint-' + this.mode });
     svg.appendChild(gRoads);
-    this.rdDim = svgEl('rect', { class: 'mm-urban-road-dim', width: W, height: H });
-    gRoads.appendChild(this.rdDim);
-    G.set(this.rdDim, { opacity: 0 });
+    gRoads.appendChild(this.spot);
     var roadHits = svgEl('g', {});
     var amenityHits = this.amenityRoadHits = svgEl('g', {});
     svg.appendChild(roadHits);
@@ -1451,6 +1448,14 @@
       gRoads.appendChild(g);
       var road = { ln: ln, g: g, hl: hl, hit: hit, corridor: corridor, hoverFx: hoverFx,
         text: text, tpath: tpath, tp: tp };
+      // The same spotlight reveals a project footprint or the visible road surface.
+      var buildings = isMaiChiTho ? maiChiThoBuildings : ln.id === 'vong-cung' ? vongCungBuildings : roadBuildings;
+      road.spot = svgEl('g', { opacity: 0, mask: 'url(#' + buildings.id + ')' });
+      road.spot.appendChild(svgEl('path', isMaiChiTho ? { d: D.maiChiThoArea, fill: '#000' } : {
+        d: ln.d, transform: g.getAttribute('transform'), fill: 'none', stroke: '#000',
+        'stroke-width': 26, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'
+      }));
+      spotMask.appendChild(road.spot);
       self.roads[ln.id] = road;
       self.bindRoadHover(target, ln, 'master3d');
     });
@@ -1558,8 +1563,6 @@
     svg.__host = { app: this, map: 'amenity' };
     svg.innerHTML = '<defs><filter id="mmAGlow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter>' +
       '<filter id="mmASoft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>' + cometGradDefs('mmCometGradA') + '</defs>';
-    this.alDim = svgEl('rect', { 'class': 'mm-ov-dim', width: W, height: H });
-    svg.appendChild(this.alDim); G.set(this.alDim, { opacity: 0 });
     svg.appendChild(svgEl('use', { href: '#mm-shared-road-paint-' + this.mode, 'pointer-events': 'none' }));
     svg.appendChild(this.amenityRoadHits);
     this.alines = {};
@@ -1569,6 +1572,8 @@
       var hit = svgEl('path', { 'class': 'mm-road-hit', d: ln.d });
       g.appendChild(hit); svg.appendChild(g);
       var o = self.alines[ln.id] = { ln: ln, g: g, hl: fx.hl, comet: fx.comet, hit: hit, pts: null };
+      o.spot = svgEl('path', { d: ln.d, fill: 'none', stroke: '#000', 'stroke-width': 12, opacity: 0 });
+      self.spotMask.appendChild(o.spot);
       function tag(e) {
         if (self.alHover !== ln.id) self.hoverALine(ln.id, true);
         if (self.alHover === ln.id) self.showRoadTag('amenity', o, ln.name, e);
@@ -1598,7 +1603,7 @@
       duration: REDUCED ? 0 : .28, ease: 'sine.inOut', overwrite: true });
     Object.keys(this.alines).forEach(function (k) { G.to(self.alines[k].comet.g, { opacity: on && k !== id ? 0.15 : 1, duration: 0.4, overwrite: 'auto' }); });
     r.g.classList.toggle('is-hover', on);
-    G.to(this.alDim, { opacity: on ? 1 : 0, duration: 0.5, ease: 'power2.out', overwrite: true });
+    this.setFocusSpot(on ? r : null, on ? .54 : .42);
     if (on) r.hl.show(1.1);
     else { r.hl.hide(0.4); this.hideRoadTag('amenity'); }
   };
@@ -1963,7 +1968,7 @@
   };
 
   /* ---------- hover: projects ---------- */
-  P.setProjectSpot = function (zone, duration) {
+  P.setFocusSpot = function (zone, duration) {
     clearTimeout(this.projectSpotTimer);
     if (!this.spot) return;
     var self = this, previous = this.spotZone, leaving = this.spotLeaving;
@@ -1997,17 +2002,18 @@
     if (this.active !== 'master3d' || this.busy) return;
     var z = p._zone, sel = this.selection && this.selection.item, self = this;
     if (on) {
+      if (this.rdHover) this.hoverRoad(this.rdHover, false);
       if (this.hovered && this.hovered !== p) this.hoverProject(this.hovered, false);
       this.hovered = p;
       p._el.classList.add('is-hover');
-      if (z && !(sel && sel._zone)) this.setProjectSpot(z, .54);
+      if (z && !(sel && sel._zone)) this.setFocusSpot(z, .54);
       this.showCard(p);
     } else {
       p._el.classList.remove('is-hover');
       if (this.hovered === p) this.hovered = null;
-      if (!this.hovered && !(sel && sel._zone)) {
+      if (!this.hovered && !this.rdHover && !(sel && sel._zone)) {
         clearTimeout(this.projectSpotTimer);
-        this.projectSpotTimer = setTimeout(function () { self.setProjectSpot(null, .42); }, REDUCED ? 0 : 95);
+        this.projectSpotTimer = setTimeout(function () { self.setFocusSpot(null, .42); }, REDUCED ? 0 : 95);
       }
       this.hideCard();
     }
@@ -2199,9 +2205,11 @@
     clearTimeout(this.roadLeaveTimer);
     if (on && this.rdHover) this.hoverRoad(this.rdHover, false);
     if (on && this.alHover) this.hoverALine(this.alHover, false);
+    if (on && this.hovered) this.hoverProject(this.hovered, false);
     this.rdHover = on ? id : null;
     r.g.classList.toggle('is-hover', on);
-    this.frame.classList.toggle('is-mai-chi-tho-hover', on && !!r.corridor);
+    this.frame.classList.toggle('is-road-hover', on);
+    if (!this.selection) this.setFocusSpot(on ? r : null, on ? .54 : .42);
     var idle = this.roads['mai-chi-tho']?.corridor;
     var showIdle = !this.selection && (!this.rdHover || this.rdHover === 'mai-chi-tho');
     if (idle) G.to(idle.paint, { opacity: showIdle ? 1 : 0, duration: REDUCED ? 0 : .28,
@@ -2223,7 +2231,6 @@
           } });
       }
     }
-    G.to(this.rdDim, { opacity: on && !r.corridor && !r.hoverFx ? 1 : 0, duration: 0.5, ease: 'power2.out', overwrite: true });
     if (r.hl) {
       if (on) r.hl.show(1.1);
       else r.hl.hide(0.4);
@@ -2558,7 +2565,7 @@
       if (this.rdHover) this.hoverRoad(this.rdHover, false);
       if (this.alHover) this.hoverALine(this.alHover, false);
       if (this.hovered) this.hoverProject(this.hovered, false);
-      this.setProjectSpot(null, .30);
+      this.setFocusSpot(null, .30);
       this.busy = true;
       this.deselect(true);
       this.view = target;
@@ -2725,7 +2732,7 @@
     if (this.alHover) this.hoverALine(this.alHover, false);
     this.setRoadIdle(false, .24);
     var z = kind === 'project' && item._zone;
-    this.setProjectSpot(z || null, .68);
+    this.setFocusSpot(z || null, .68);
     if (kind === 'project') {
       D.projects.forEach(function (p) { p._el.classList.toggle('is-selected', p === item); p._el.classList.toggle('is-dim', p !== item); });
       if (z) {
@@ -2781,7 +2788,7 @@
     if (!this.selection) return;
     this.clearSelectionMarks();
     this.selection = null;
-    this.setProjectSpot(this.hovered?._zone || null, .42);
+    this.setFocusSpot(this.hovered?._zone || null, .42);
     if (this.panel.contains(document.activeElement) && this.panelTrigger && this.panelTrigger !== document.body) this.panelTrigger.focus({ preventScroll: true });
     this.panel.classList.remove('is-open');
     this.panel.setAttribute('aria-hidden', 'true');

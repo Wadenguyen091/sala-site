@@ -230,7 +230,6 @@ img { display: block; }
   transition: opacity .4s ease;
 }
 .mm-proj.is-dim { opacity: .72; }
-.mm-frame.is-mai-chi-tho-hover .mm-urban-annotations .mm-proj { opacity: .65; }
 .mm-frame.is-flags-loading :is(.mm-proj, .mm-landmark) { visibility: hidden; opacity: 0; transition: none; pointer-events: none; }
 .mm-proj.is-enter { animation: dropIn .6s var(--ease-out) both; }
 .mm-urban-annotations :is(.mm-proj, .mm-landmark, .mm-landmark .mm-road__pill) { pointer-events: none; }
@@ -245,11 +244,11 @@ img { display: block; }
 .mm-urban-annotations .mm-proj__line {
   transform-origin: center bottom; transition: opacity .18s ease, transform .22s var(--ease-out);
 }
-.mm-urban-annotations:has(.mm-proj.is-hover) .mm-proj:not(.is-hover, .is-selected) .mm-proj__tag {
+:is(.mm-frame.is-road-hover .mm-urban-annotations, .mm-urban-annotations:has(.mm-proj.is-hover)) .mm-proj:not(.is-hover, .is-selected) .mm-proj__tag {
   --flag-border-end: rgb(230 203 135 / .10);
   --flag-border-middle: rgb(230 203 135 / .06);
 }
-.mm-urban-annotations:has(.mm-proj.is-hover) .mm-proj:not(.is-hover, .is-selected, .is-dim) .mm-proj__line {
+:is(.mm-frame.is-road-hover .mm-urban-annotations, .mm-urban-annotations:has(.mm-proj.is-hover)) .mm-proj:not(.is-hover, .is-selected, .is-dim) .mm-proj__line {
   opacity: .10;
 }
 .mm-urban-annotations .mm-proj.is-dim .mm-proj__tag {
@@ -653,7 +652,6 @@ img { display: block; }
 .mm-road-g.is-gold .mm-road-hl { stroke: #ffd889; }
 .mm-road-hit { fill: none; stroke: transparent; stroke-width: 34; pointer-events: stroke; cursor: pointer; }
 .mm-road-area-hit { fill: transparent; pointer-events: fill; cursor: pointer; }
-.mm-urban-road-dim { fill: #000; fill-opacity: .50; opacity: 0; pointer-events: none; }
 .mm-roadname {
   font-family: var(--font-body); font-size: 15px; font-weight: 500; letter-spacing: .2em; fill: #fffef2;
   paint-order: stroke; stroke: rgba(28, 22, 14, .6); stroke-width: 3.5px; stroke-linejoin: round; pointer-events: none;
@@ -672,6 +670,7 @@ img { display: block; }
   text-align: center; text-wrap: balance; letter-spacing: .01em;
   translate: -50% -50%; scale: .94; opacity: 0;
 }
+.mm-frame[data-map="master3d"] .mm-road-label { border-color: #e6cb87; }
 .mm-road-label.is-visible { opacity: 1; scale: 1; }
 @media (prefers-reduced-motion: no-preference) {
   .mm-road-label { transition: opacity .16s ease, scale .22s var(--ease-out); }
