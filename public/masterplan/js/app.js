@@ -442,7 +442,6 @@
       switchTrigger.hidden = open;
       switchDropdown.inert = !open;
       switchDropdown.hidden = !open;
-      self.measureMapMenu();
       if (open && focusCurrent) {
         var current = switchDropdown.querySelector('[aria-pressed="true"]');
         if (current) current.focus({ preventScroll: true });
@@ -615,7 +614,7 @@
       self.ovRoads[rd.id] = { rd: rd, g: g, base: base, hl: fx.hl, comet: fx.comet, hit: hit, pts: null };
       function tag(e) {
         if (self.ovHover !== rd.id) self.hoverOvRoad(rd.id, true);
-        if (self.ovHover === rd.id && e.pointerType !== 'touch') self.showRoadTag('overview', rd.name);
+        if (self.ovHover === rd.id) self.showRoadTag('overview', self.ovRoads[rd.id], rd.name, e);
       }
       function hoverTag(e) { if (e.pointerType !== 'touch' && !e.buttons) tag(e); }
       hit.addEventListener('pointerenter', hoverTag);
@@ -737,7 +736,7 @@
   };
 
   /* Sample paths in map space so camera transforms never become part of the cached geometry. */
-  P.roadNearest = function (map, o, e) {
+  P.roadNearest = function (map, o, e, inset) {
     if (!o.pts) {
       var p = o.hit, L = p.getTotalLength(), n = Math.max(1, Math.ceil(L / 6));
       var M = p.ownerSVGElement.getScreenCTM().inverse().multiply(p.getScreenCTM()), pts = [];
@@ -747,10 +746,15 @@
     var cam = this.layers[map].cam, rect = this.layers[map].canvas.getBoundingClientRect();
     var mx = (e.clientX - rect.left) / cam.s, my = (e.clientY - rect.top) / cam.s, best = o.pts[0], bd = Infinity;
     for (var j = 0; j < o.pts.length; j++) {
-      var dx = o.pts[j][0] - mx, dy = o.pts[j][1] - my, d = dx * dx + dy * dy;
+      var point = o.pts[j];
+      if (inset) {
+        var x = point[0] * cam.s + cam.tx, y = point[1] * cam.s + cam.ty;
+        if (x < inset.x || x > this.fw - inset.x || y < inset.y || y > this.fh - inset.y) continue;
+      }
+      var dx = point[0] - mx, dy = point[1] - my, d = dx * dx + dy * dy;
       if (d < bd) { bd = d; best = o.pts[j]; }
     }
-    return best;
+    return bd === Infinity ? null : best;
   };
   /* Area labels in Tổng quan retain their map-space anchor. */
   P.makeRoadTag = function (map) {
@@ -766,64 +770,30 @@
     tag.m.anchor = anchor;
     tag.m.w = 0;
   };
-  P.showRoadTag = function (map, name) {
+  P.showRoadTag = function (map, road, name, event) {
     if (this.busy || map !== this.active) return;
-    this.setRoadTag(map, name);
-  };
-  P.setRoadTag = function (map, name) {
-    var card = this.roadHoverCard;
-    if (!card) {
-      var node = el('div', 'mm-road-hover-card', '<div class="mm-road-hover-card__body"><span></span><strong></strong></div>');
-      this.frame.appendChild(node);
-      var body = node.firstElementChild;
-      card = this.roadHoverCard = { node: node, kind: body.firstElementChild, title: body.lastElementChild, map: null };
-      if (window.ResizeObserver) {
-        var frame = this.frame;
-        new ResizeObserver(function () {
-          frame.style.setProperty('--map-road-card-height', node.offsetHeight + 'px');
-        }).observe(node);
-      }
+    var label = this.roadLabel;
+    if (!label) {
+      label = this.roadLabel = el('span', 'mm-road-label');
+      this.frame.appendChild(label);
     }
-    clearTimeout(card.resetTimer);
-    if (card.map === map && card.name === name) return;
-    var animate = card.map === map && !this.busy && !REDUCED;
-    var prefix = name.match(/^(Đường|Đại lộ|Cầu|Tuyến)[ ]+(.+)$/i);
-    card.map = map;
-    card.name = name;
-    var labels = prefix ? [prefix[1], prefix[2]] : ['Tuyến', name];
-    [card.kind, card.title].forEach(function (label, index) {
-      var text = labels[index], changing = label.textContent !== text;
-      if (!changing && !G.getTweensOf(label).length) return;
-      G.killTweensOf(label);
-      if (!animate) {
-        label.textContent = text;
-        G.set(label, { clearProps: 'opacity,transform' });
-        return;
-      }
-      var settle = { opacity: 1, y: 0, duration: .16, ease: 'power2.out', clearProps: 'opacity,transform' };
-      if (!changing) {
-        G.to(label, settle);
-        return;
-      }
-      G.to(label, { opacity: .24, y: -2, duration: .08, ease: 'sine.in', onComplete: function () {
-        label.textContent = text;
-        G.fromTo(label, { opacity: .24, y: 3 }, settle);
-      } });
-    });
-  };
-  P.setDefaultRoadTag = function (map) {
-    this.setRoadTag(map, this.roads['mai-chi-tho'].ln.name);
+    if (label.textContent !== name) label.textContent = name;
+    var inset = { x: label.offsetWidth / 2 + 8, y: label.offsetHeight / 2 + 8 };
+    var point = this.roadNearest(map, road, event, inset);
+    var cam = this.layers[map].cam;
+    // Keep the pill centered on the route, including near the edge of the map.
+    if (point) {
+      label.style.left = (point[0] * cam.s + cam.tx) + 'px';
+      label.style.top = (point[1] * cam.s + cam.ty) + 'px';
+    } else {
+      var frame = this.frame.getBoundingClientRect();
+      label.style.left = clamp(event.clientX - frame.left, inset.x, this.fw - inset.x) + 'px';
+      label.style.top = clamp(event.clientY - frame.top, inset.y, this.fh - inset.y) + 'px';
+    }
+    label.classList.add('is-visible');
   };
   P.hideRoadTag = function (map) {
-    var card = this.roadHoverCard;
-    if (card && card.map === map) {
-      clearTimeout(card.resetTimer);
-      var self = this;
-      // Give a neighboring route time to claim the card before restoring Mai Chí Thọ.
-      card.resetTimer = setTimeout(function () {
-        if (self.active === map && card.map === map) self.setDefaultRoadTag(map);
-      }, 90);
-    }
+    if (this.roadLabel && map === this.active) this.roadLabel.classList.remove('is-visible');
     var t = this.tags && this.tags[map];
     if (!t || !t.on) return;
     t.on = false;
@@ -953,8 +923,7 @@
     var view = { x0: 4, y0: 4, x1: vw - 4, y1: vh - 4 };
     /* fixed obstacles: the UI chrome, the hover road tag, and every icon on the map */
     var tag = this.tags && this.tags.overview;
-    var roadCard = this.roadHoverCard;
-    [roadCard && roadCard.map === 'overview' ? roadCard.node : null, this.controls, this.legend, this.modeEl, this.tabsEl, this.ptabs, this.frame.querySelector('.mm-header__logo'), tag && tag.on ? tag.n : null,
+    [this.controls, this.legend, this.modeEl, this.tabsEl, this.ptabs, this.frame.querySelector('.mm-header__logo'), tag && tag.on ? tag.n : null,
       Lo.el.querySelector('.mm-ovl-attrib')].forEach(function (n) {
       if (!n) return;
       var r = n.getBoundingClientRect();
@@ -1602,7 +1571,7 @@
       var o = self.alines[ln.id] = { ln: ln, g: g, hl: fx.hl, comet: fx.comet, hit: hit, pts: null };
       function tag(e) {
         if (self.alHover !== ln.id) self.hoverALine(ln.id, true);
-        if (self.alHover === ln.id && e.pointerType !== 'touch') self.showRoadTag('amenity', ln.name);
+        if (self.alHover === ln.id) self.showRoadTag('amenity', o, ln.name, e);
       }
       function hoverTag(e) { if (e.pointerType !== 'touch' && !e.buttons) tag(e); }
       hit.addEventListener('pointerenter', hoverTag);
@@ -1643,19 +1612,11 @@
     return 'page-desktop';
   };
 
-  P.measureMapMenu = function () {
-    var dropdown = this.ptabs.querySelector('.mm-ptabs__dropdown');
-    var menu = dropdown.hidden ? this.ptabs.querySelector('.mm-ptabs__trigger') : dropdown;
-    var extra = Math.max(0, menu.offsetHeight - 44);
-    this.frame.style.setProperty('--map-menu-extra', extra + 'px');
-  };
-
   P.measure = function () {
     var r = this.stage.getBoundingClientRect();
     this.fw = r.width || this.frame.clientWidth;
     this.fh = r.height || this.frame.clientHeight;
     this.ptabs.style.setProperty('--choice-height', Math.max(44, this.fh - 176) + 'px');
-    this.measureMapMenu();
     this.layout = this.layoutName();
     this.mobile = this.layout === 'section-mobile' || this.layout === 'page-landscape';
     var panelOverlay = this.panelIsOverlay();
@@ -1837,6 +1798,7 @@
 
   P.zoomBy = function (f, px, py, animate) {
     if (this.busy) return;
+    if (this.roadLabel) this.roadLabel.classList.remove('is-visible');
     var map = this.active, c = this.layers[map].cam;
     if (px == null) { px = (this.fw - this.padRight) / 2; py = this.fh / 2; }
     var s = this.clampCam(map, { s: c.s * f, tx: 0, ty: 0 }).s;
@@ -1883,6 +1845,7 @@
     function local(e) { var r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
 
     stage.addEventListener('pointerdown', function (e) {
+      if (self.roadLabel) self.roadLabel.classList.remove('is-visible');
       if (coop && e.pointerType === 'touch') return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (self.busy) return;
@@ -2203,15 +2166,15 @@
   /* ---------- hover: roads ---------- */
   P.bindRoadHover = function (target, road, map) {
     var self = this;
-    function tag() {
+    function tag(e) {
       if (self.active !== map) return;
       if (self.rdHover !== road.id) self.hoverRoad(road.id, true);
-      if (self.rdHover === road.id) self.showRoadTag(map, road.name);
+      if (self.rdHover === road.id) self.showRoadTag(map, self.roads[road.id], road.name, e);
     }
     function hoverTag(e) {
       if (e.pointerType === 'touch' || e.buttons || self.active !== map) return;
       clearTimeout(self.roadLeaveTimer);
-      tag();
+      tag(e);
     }
     target.addEventListener('pointerenter', hoverTag);
     target.addEventListener('pointermove', hoverTag);
@@ -2224,7 +2187,7 @@
     target.addEventListener('click', function (e) {
       if (self.suppress || self.active !== map) return;
       if (self.rdHover === road.id && e.pointerType === 'touch') return self.hoverRoad(road.id, false);
-      tag();
+      tag(e);
     });
   };
 
@@ -2339,7 +2302,6 @@
         var label = trigger.querySelector('.mm-ptabs__label');
         if (label.textContent !== cur.textContent) {
           label.textContent = cur.textContent;
-          this.measureMapMenu();
           if (!REDUCED && !trigger.hidden) {
             label.animate([{ opacity: .45, translate: '0 4px' }, { opacity: 1, translate: '0 0' }],
               { duration: 210, easing: 'cubic-bezier(.22,.72,.28,1)' });
@@ -2423,7 +2385,7 @@
       if (fade) G.to(L, { autoAlpha: on ? 1 : 0, duration: fade, ease: 'power1.inOut', overwrite: true });
       else G.set(L, { autoAlpha: on ? 1 : 0 });
     });
-    var roadCard = this.roadHoverCard, wasUrban = isUrbanMap(this.active), nextUrban = isUrbanMap(map);
+    var wasUrban = isUrbanMap(this.active), nextUrban = isUrbanMap(map);
     this.active = map;
     if (this.overviewRoadIdleTween) this.overviewRoadIdleTween.paused(map !== 'overview');
     this.frame.dataset.map = map;
@@ -2435,7 +2397,7 @@
         else G.set(this.urbanBackground, backgroundState);
       }
     }
-    if (!roadCard || roadCard.map !== map) this.setDefaultRoadTag(map);
+    if (this.roadLabel) this.roadLabel.classList.remove('is-visible');
     if (this.menuMap !== map) {
       this.menuMap = map;
       this.setMapMenuOpen(false);
@@ -2507,17 +2469,17 @@
         paper.appendChild(outline);
       }
       layer.canvas.appendChild(paper);
-      outgoing = [this.controls, this.ptabs, this.legend, this.roadHoverCard && this.roadHoverCard.node].filter(Boolean);
+      outgoing = [this.controls, this.ptabs, this.legend];
       await done(G.timeline()
         .to(veil, { autoAlpha: 1, duration: .40, ease: 'sine.inOut' }, 0)
-        .to(outgoing, { autoAlpha: 0, '--sketch-ui-shift': function (i, node) { return node === self.roadHoverCard?.node ? '-10px' : '10px'; },
+        .to(outgoing, { autoAlpha: 0, '--sketch-ui-shift': '10px',
           duration: .32, ease: 'sine.inOut' }, .05));
       this.showLayer(map);
       this.updateChrome();
       G.set(veil, { autoAlpha: 0 });
       frame.classList.remove('is-sketch-washing');
 
-      incoming = [this.controls, this.ptabs, this.roadHoverCard && this.roadHoverCard.node].filter(Boolean);
+      incoming = [this.controls, this.ptabs];
       flags = layer.markersEl.querySelectorAll('.mm-proj');
       G.set(incoming, { autoAlpha: 0, '--sketch-ui-shift': '7px' });
       G.set(flags, { opacity: 0, y: 7 });

@@ -98,7 +98,6 @@ img { display: block; }
   --map-chrome-inset: 16px;
   --map-nav-width: min(221px, calc(100% - 2 * var(--map-chrome-inset)));
   --map-nav-bottom: max(var(--map-chrome-inset), env(safe-area-inset-bottom, 0px));
-  --map-road-card-height: 80px;
   position: relative; width: 1360px; max-width: 100%; height: 680px;
   border: 8px solid var(--border-solid); background: #000; overflow: hidden;
   user-select: none; -webkit-user-select: none;
@@ -383,10 +382,10 @@ img { display: block; }
   mix-blend-mode: multiply;
 }
 .mm-frame.is-compact-map .mm-legend {
-  bottom: calc(var(--map-nav-bottom) + 60px + var(--map-road-card-height));
+  bottom: calc(var(--map-nav-bottom) + 60px);
 }
 .mm-frame.is-compact-map .mm-legend__panel {
-  max-height: max(44px, calc(var(--map-frame-height) - var(--map-nav-bottom) - var(--map-road-card-height) - 112px));
+  max-height: max(44px, calc(var(--map-frame-height) - var(--map-nav-bottom) - 112px));
 }
 .mm-frame.is-compact-map:has(.mm-ptabs__trigger[aria-expanded="true"]) .mm-legend {
   visibility: hidden;
@@ -663,32 +662,22 @@ img { display: block; }
 .mm-road-g.is-gold .mm-roadname { fill: #ffe2a6; }
 .mm-road-g.is-hover .mm-roadname { fill: #fff3cf; }
 
-/* The road label sits on the map's center axis, aligned with the view switch. */
-.mm-road-hover-card {
-  position: absolute; left: 50%; translate: -50% 0;
-  bottom: calc(var(--map-nav-bottom) + 52px + var(--map-menu-extra, 0px));
-  z-index: 11; pointer-events: none;
-  width: var(--map-nav-width); padding-bottom: 7px;
-  border: 1px solid var(--border-solid); border-radius: 4px; overflow: hidden;
-  background: var(--brand); color: var(--text-heading);
-  font-family: 'Optima VU Map', var(--font-body); line-height: 1.2;
+/* The road name stays legible at any zoom level. */
+.mm-road-label {
+  position: absolute; z-index: 8; pointer-events: none;
+  width: max-content; max-width: calc(100% - 16px); padding: 11px 22px;
+  border: 1px solid #e1cfa6; border-radius: 24px;
+  color: #fffef2; background: #3d312a; box-shadow: 0 5px 12px #2a1c0a33;
+  font: 400 19px/1.18 'Optima VU Map', var(--font-body);
+  text-align: center; text-wrap: balance; letter-spacing: .01em;
+  translate: -50% -50%; scale: .94; opacity: 0;
 }
-.mm-frame:has(.mm-panel.is-open) .mm-road-hover-card { visibility: hidden; }
-:is(.mm-home-embed, .mm-section) .mm-frame[data-map="overview"]:has(.mm-ptabs__trigger[aria-expanded="true"]) .mm-road-hover-card { visibility: hidden; }
-.mm-road-hover-card__body {
-  display: flex; flex-direction: column; gap: 4px;
-  padding: 13px 12px; background: var(--bg-under);
-}
-.mm-road-hover-card span { font-size: 14px; }
-.mm-road-hover-card strong {
-  font-size: 18px; font-weight: 400; color: var(--brand);
-  overflow-wrap: anywhere;
+.mm-road-label.is-visible { opacity: 1; scale: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-road-label { transition: opacity .16s ease, scale .22s var(--ease-out); }
 }
 @media (max-width: 420px) {
   .mm-frame { --map-nav-width: min(221px, calc(100% - 2 * (var(--map-chrome-inset) + 52px))); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .mm-road-hover-card { transition: bottom .25s var(--ease-out), filter .35s; }
 }
 
 /* hover card */
@@ -835,7 +824,7 @@ img { display: block; }
 /* Hide map controls and labels behind the initial loading screen.
    filter: opacity() multiplies with whatever opacity GSAP gives each element, so nothing fights its own tweens */
 .mm-markers, .mm-controls, .mm-legend, .mm-tabs, .mm-ptabs, .mm-ovl, .mm-ovl-attrib { transition-property: filter, opacity; transition-duration: .35s; }
-.mm-frame.is-loading-map :is(.mm-markers, .mm-controls, .mm-legend, .mm-tabs, .mm-ptabs, .mm-road-hover-card, .mm-ovl, .mm-ovl-attrib) { filter: opacity(0); pointer-events: none !important; }
+.mm-frame.is-loading-map :is(.mm-markers, .mm-controls, .mm-legend, .mm-tabs, .mm-ptabs, .mm-ovl, .mm-ovl-attrib) { filter: opacity(0); pointer-events: none !important; }
 .mm-frame.is-loading-map :is(.mm-markers, .mm-controls, .mm-tabs, .mm-ptabs) * { pointer-events: none !important; }
 
 /* embed (section): legend a little smaller than the full page (1.25× the original instead of 1.5×) */
@@ -971,7 +960,7 @@ html:has(.mm-unavailable[open]) { overflow: hidden; }
 .mm-frame.is-sketch-washing .mm-map-veil { z-index: 4; }
 .mm-frame.is-swapping:not(.is-sketch-washing, .is-sketch-revealing) :is(.mm-markers, .mm-ovl) { filter: opacity(0); pointer-events: none !important; }
 .mm-frame.is-swapping :is(.mm-markers, .mm-ovl) { transition: none; }
-.mm-frame.is-swapping :is(.mm-controls, .mm-ptabs, .mm-legend, .mm-road-hover-card) { transition: none; pointer-events: none; transform: translateY(var(--sketch-ui-shift, 0px)); }
+.mm-frame.is-swapping :is(.mm-controls, .mm-ptabs, .mm-legend) { transition: none; pointer-events: none; transform: translateY(var(--sketch-ui-shift, 0px)); }
 .mm-frame.is-swapping :is(.mm-controls, .mm-ptabs, .mm-legend) * { pointer-events: none !important; }
 .mm-frame.is-swapping .mm-markers * { pointer-events: none !important; }
 .mm-frame.is-sketch-revealing .mm-proj { transition: none; }
