@@ -360,7 +360,12 @@ export default function Home() {
         className="home-register"
         data-node-id="36065:37340"
       >
-        <Asset name="dev/imgWebSectionRegister.png" className="home-cover" />
+        <Asset
+          name="dev/register-background-960.webp"
+          srcSet="/assets/dev/register-background-960.webp 960w, /assets/dev/register-background-2160.webp 2160w"
+          sizes="100vw"
+          className="home-cover"
+        />
         <div className="home-register-panel" data-node-id="31429:21532">
           <div className="home-register-copy">
             <div>

@@ -7,16 +7,22 @@ export function Asset({
   alt = '',
   className = '',
   eager = false,
+  srcSet,
+  sizes,
 }: {
   name: string;
   alt?: string;
   className?: string;
   eager?: boolean;
+  srcSet?: string;
+  sizes?: string;
 }) {
   return (
     <img
       src={firstPaintAssets[name] ?? `/assets/${name}`}
       alt={alt}
+      srcSet={srcSet}
+      sizes={sizes}
       className={className}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"

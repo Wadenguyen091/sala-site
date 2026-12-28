@@ -464,6 +464,11 @@ export function HomeStory({
               <span />
             </div>
             <div ref={picture} className="home-tvc-picture">
+              <Asset
+                name="dev/tvc-poster.webp"
+                className="home-tvc-poster"
+                eager
+              />
               <video
                 ref={video}
                 muted
@@ -472,6 +477,7 @@ export function HomeStory({
                 preload="metadata"
                 aria-label="Video giới thiệu Sala"
               >
+                <source src="/assets/sala-tvc-web.mp4" type="video/mp4" />
                 <source src="/assets/sala-tvc.mp4" type="video/mp4" />
               </video>
             </div>

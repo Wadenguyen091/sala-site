@@ -22,13 +22,13 @@ export const menuItems = [
 ];
 
 const menuBackgrounds = [
-  ['menu-home-desktop.jpg', 'menu-home-mobile.jpg'],
-  ['menu-2-desktop.jpg', 'menu-2-mobile.jpg'],
+  ['menu-home-desktop.jpg', 'menu-home-mobile.webp'],
+  ['menu-2-desktop.jpg', 'menu-2-mobile.webp'],
   ['menu-3-desktop.jpg', 'menu-3-desktop.jpg'],
   ['menu-4-desktop.jpg', 'menu-4-desktop.jpg'],
-  ['menu-5-desktop.jpg', 'menu-5-mobile.jpg'],
-  ['menu-6-desktop.jpg', 'menu-6-mobile.jpg'],
-  ['menu-7-desktop.jpg', 'menu-7-mobile.jpg'],
+  ['menu-5-desktop.jpg', 'menu-5-mobile.webp'],
+  ['menu-6-desktop.jpg', 'menu-6-mobile.webp'],
+  ['menu-7-desktop.jpg', 'menu-7-mobile.webp'],
 ];
 
 const menuSocials = [
@@ -213,7 +213,7 @@ export function Header({
               if (menu.current?.open) setPreviewIndex(0);
             }}
           >
-            <ol>
+            <ul>
               {menuItems.map(({ label, href, external }, index) => {
                 function onFocus(event: FocusEvent<HTMLElement>) {
                   if (!event.currentTarget.matches(':focus-visible')) return;
@@ -267,7 +267,7 @@ export function Header({
                   </li>
                 );
               })}
-            </ol>
+            </ul>
           </nav>
           <div className="home-menu-socials">
             {menuSocials.map(([label, icon]) => (
@@ -795,7 +795,12 @@ export function News() {
       </div>
       <div className="home-news-layout">
         <article className="home-news-feature">
-          <Asset name="dev/imgImage.png" className="home-cover" />
+          <Asset
+            name="dev/news-feature-800.webp"
+            srcSet="/assets/dev/news-feature-800.webp 800w, /assets/dev/news-feature-1600.webp 1600w"
+            sizes="(max-width: 760px) 100vw, 60vw"
+            className="home-cover"
+          />
           <div>
             <time dateTime="2026-01-13">13/01/2026</time>
             <h3>Sala mở bán hai dự án Sarene và Savila</h3>

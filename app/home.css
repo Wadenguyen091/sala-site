@@ -804,6 +804,12 @@ html:has(.home-menu[open]) {
   height: 200%;
   object-fit: fill;
 }
+.home-menu-backdrops > div:not(:first-child)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0003;
+}
 .home-menu-backdrops::after {
   content: '';
   background:
@@ -868,8 +874,8 @@ html:has(.home-menu[open]) {
   align-items: center;
   justify-content: space-between;
   padding-left: clamp(20px, 4.444444vw, 64px);
-  background: linear-gradient(to left, #38383833, #38383800 54.33%);
-  box-shadow: inset 0 -1px #e1cfa633;
+  background: linear-gradient(to right, #faf7f000, #e1cfa633);
+  backdrop-filter: blur(20px);
 }
 .home-menu-header > a {
   display: grid;
@@ -882,6 +888,9 @@ html:has(.home-menu[open]) {
   height: 60px;
   object-fit: contain;
 }
+.home-menu-actions .header-language summary {
+  backdrop-filter: none;
+}
 .home-menu-actions,
 .home-menu-socials {
   display: flex;
@@ -893,16 +902,15 @@ html:has(.home-menu[open]) {
   height: 80px;
   padding: 0 24px;
   border: 0;
-  border-left: 1px solid #e1cfa633;
-  backdrop-filter: blur(16.75px);
+  border-inline: 1px solid #e1cfa633;
   background: transparent;
   color: inherit;
   font: inherit;
   font-size: 18px;
 }
 .home-menu-actions > button img {
-  width: 24px;
-  height: 24px;
+  width: 16px;
+  height: 16px;
 }
 .home-menu-content {
   position: relative;
@@ -915,7 +923,7 @@ html:has(.home-menu[open]) {
   grid-column: 2;
   grid-row: 1;
 }
-.home-menu-content ol {
+.home-menu-content ul {
   list-style: none;
   padding: 0;
   margin: 0;
@@ -973,6 +981,13 @@ html:has(.home-menu[open]) {
     top: 0;
     height: 100%;
     object-fit: cover;
+  }
+  .home-menu-backdrops > div:not(:first-child) img {
+    object-fit: fill;
+    width: max(100%, 154.506dvh);
+    max-width: none;
+    left: 50%;
+    translate: -50%;
   }
   .home-menu-content {
     display: flex;
@@ -1210,6 +1225,8 @@ html:has(.home-menu[open]) {
 }
 .home-news-feature {
   position: relative;
+  background: #3e3129 url('/assets/dev/news-feature-preview.webp') center /
+    cover no-repeat;
   aspect-ratio: 1.77;
   color: #fffef2;
 }
@@ -1240,6 +1257,8 @@ html:has(.home-menu[open]) {
 }
 .home-register {
   isolation: isolate;
+  background: #675145 url('/assets/dev/register-background-preview.webp') center
+    / cover no-repeat;
   padding: 64px var(--home-gutter);
 }
 .home-register-panel {
@@ -1486,14 +1505,19 @@ html:has(.home-menu[open]) {
   inset: -38%;
   border-color: #bc8e491a;
 }
-.home-rail-video:not(:has(video[data-frame-ready])) .home-tvc-ripples {
-  visibility: hidden;
+.home-tvc-poster {
+  position: absolute;
+  inset: 0;
 }
+.home-tvc-poster,
 .home-rail-video video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.home-rail-video video {
+  position: relative;
   visibility: hidden;
 }
 .home-rail-video video[data-frame-ready='true'] {
