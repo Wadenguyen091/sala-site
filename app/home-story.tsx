@@ -240,10 +240,14 @@ export function HomeStory({
           gsap.set(heading, { autoAlpha: 0 });
           gsap.set(circles, { autoAlpha: 0 });
           const loadingCurve = new AbortController();
-          const movement = { x: circleEntry() };
           let staffHeightAt: ((x: number) => number) | undefined;
           const positionCircles = () => {
-            const x = Math.abs(movement.x) < 1 ? 0 : movement.x;
+            const trigger = timeline.scrollTrigger;
+            if (!trigger || timeline.labels['statistics-ready'] === undefined) return;
+            const distance = window.scrollY - trigger.labelToScroll('statistics-ready');
+            const x = distance < 0
+              ? circleEntry() * Math.min(1, -distance / (circleBeat * viewport.clientHeight))
+              : -Math.min(distance, circleExit());
             const width = staff.clientWidth;
             const height = staff.clientHeight;
             const heightAt = staffHeightAt;
@@ -381,25 +385,8 @@ export function HomeStory({
             { autoAlpha: 1, duration: circleBeat * 0.24, ease: 'none' },
             'statistics',
           );
-          timeline.fromTo(
-            movement,
-            { x: circleEntry },
-            {
-              x: 0,
-              duration: circleBeat,
-              ease: 'none',
-              immediateRender: false,
-              onUpdate: positionCircles,
-            },
-            'statistics',
-          );
-          timeline.addLabel('statistics-ready');
-          timeline.to(movement, {
-            x: () => -circleExit(),
-            duration: circleExit() / viewport.clientHeight,
-            ease: 'none',
-            onUpdate: positionCircles,
-          });
+          timeline.addLabel('statistics-ready', `statistics+=${circleBeat}`);
+          const exitBeat = circleExit() / viewport.clientHeight;
           const story = viewport.querySelector('.home-story-slide');
           const storyTitle = story?.querySelector('h2');
           const storyDescription = story?.querySelector(
@@ -408,7 +395,7 @@ export function HomeStory({
           if (storyTitle && storyDescription) {
             gsap.set(storyTitle, { autoAlpha: 0, y: 12 });
             gsap.set(storyDescription, { autoAlpha: 0, y: 8 });
-            timeline.addLabel('story', '-=0.18');
+            timeline.addLabel('story', `statistics-ready+=${exitBeat - 0.18}`);
             timeline.to(
               heading,
               { autoAlpha: 0, duration: 0.22, ease: 'sine.inOut' },
@@ -436,8 +423,13 @@ export function HomeStory({
               `story+=${storyBeat + 0.18}`,
             );
           }
+          window.addEventListener('scroll', positionCircles, { passive: true });
+          ScrollTrigger.addEventListener('refresh', positionCircles);
+          positionCircles();
           return () => {
             loadingCurve.abort();
+            window.removeEventListener('scroll', positionCircles);
+            ScrollTrigger.removeEventListener('refresh', positionCircles);
             circles.forEach((circle) => circle.style.removeProperty('translate'));
             filmCovered.current = false;
             updateFilmPlayback.current();
