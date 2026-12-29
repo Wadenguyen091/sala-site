@@ -238,40 +238,31 @@ export function HomeStory({
           };
           gsap.set(staff, { '--staff-reveal': '0%' });
           gsap.set(heading, { autoAlpha: 0 });
-          gsap.set(circles, { autoAlpha: 0, x: circleEntry, y: 0 });
+          gsap.set(circles, { autoAlpha: 0 });
           const loadingCurve = new AbortController();
-          const setCircleHeight = Array.from(circles, (circle) =>
-            gsap.quickSetter(circle, 'y', 'px'),
-          );
+          const movement = { x: circleEntry() };
           let staffHeightAt: ((x: number) => number) | undefined;
-          const updateCircleHeights = () => {
+          const positionCircles = () => {
+            const x = Math.abs(movement.x) < 1 ? 0 : movement.x;
+            const width = staff.clientWidth;
+            const height = staff.clientHeight;
             const heightAt = staffHeightAt;
-            if (!heightAt || !staff.clientWidth) return;
-            // A delayed SVG response can arrive after GSAP has restored the
-            // horizontal transform. Measure the rendered offset, not its cache.
-            const first = circles[0];
-            const offset =
-              first.getBoundingClientRect().left -
-              stats.getBoundingClientRect().left -
-              first.offsetLeft;
-            const entry = Math.abs(offset) < 1 ? 0 : offset / staff.clientWidth;
-            circles.forEach((circle, index) => {
+            const offsets = Array.from(circles, (circle) => {
+              if (!heightAt || !width || !x) return 0;
               const rest =
-                (circle.offsetLeft +
-                  circle.offsetWidth / 2 -
-                  staff.offsetLeft) /
-                staff.clientWidth;
-              // Follow the staff while moving and land at the Figma position.
-              const y =
-                (heightAt(rest) - heightAt(rest + entry)) * staff.clientHeight;
-              setCircleHeight[index](y);
+                (circle.offsetLeft + circle.offsetWidth / 2) / width;
+              return (heightAt(rest) - heightAt(rest + x / width)) * height;
+            });
+            // Apply both axes together, including when the SVG loads late.
+            circles.forEach((circle, index) => {
+              circle.style.translate = `${x}px ${offsets[index]}px`;
             });
           };
           void loadStaffCurve(staff.src, loadingCurve.signal)
             .then((curve) => {
               if (loadingCurve.signal.aborted) return;
               staffHeightAt = curve;
-              updateCircleHeights();
+              positionCircles();
             })
             .catch(() => undefined);
 
@@ -391,23 +382,23 @@ export function HomeStory({
             'statistics',
           );
           timeline.fromTo(
-            circles,
+            movement,
             { x: circleEntry },
             {
               x: 0,
               duration: circleBeat,
               ease: 'none',
               immediateRender: false,
-              onUpdate: updateCircleHeights,
+              onUpdate: positionCircles,
             },
             'statistics',
           );
           timeline.addLabel('statistics-ready');
-          timeline.to(circles, {
+          timeline.to(movement, {
             x: () => -circleExit(),
             duration: circleExit() / viewport.clientHeight,
             ease: 'none',
-            onUpdate: updateCircleHeights,
+            onUpdate: positionCircles,
           });
           const story = viewport.querySelector('.home-story-slide');
           const storyTitle = story?.querySelector('h2');
@@ -447,6 +438,7 @@ export function HomeStory({
           }
           return () => {
             loadingCurve.abort();
+            circles.forEach((circle) => circle.style.removeProperty('translate'));
             filmCovered.current = false;
             updateFilmPlayback.current();
             viewport.removeAttribute('data-film-visible');
