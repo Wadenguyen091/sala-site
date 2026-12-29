@@ -1593,45 +1593,28 @@ html:has(.home-menu[open]) {
   font-size: clamp(24px, calc(100vw / 30), 48px);
 }
 .home-story-slide {
-  position: sticky;
-  left: 0;
-  width: 100%;
-  min-height: 50vw;
+  min-height: 100svh;
   display: grid;
-  align-content: center;
-  justify-items: center;
-  padding: 32px var(--home-gutter);
+  place-items: center;
+  padding: 0 var(--home-gutter) 64px;
   text-align: center;
   background: white;
+  font-feature-settings: 'liga' 0, 'lnum' 1, 'pnum' 1;
 }
 .sala-home .home-story-slide h2 {
-  font: 400 clamp(28px, 4.444vw, 64px)/1.2 var(--font-sala);
-  color: #bc8e49;
+  font: 500 clamp(36px, 5vw, 72px)/1.2 var(--home-serif);
+  color: #675145;
+}
+.home-story-mobile-break {
+  display: none;
+}
+.home-story-description {
+  padding-block: 64px;
 }
 .home-story-description p {
   max-width: 666px;
-  font-size: clamp(20px, 2.22vw, 32px);
-  line-height: 1.2;
+  font: 400 32px/1.2 var(--font-sala);
   color: #947962;
-}
-.home-story-description {
-  margin-top: 32px;
-}
-.home-rail-pinned .home-story-slide {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  min-height: 0;
-  background: transparent;
-  pointer-events: none;
-}
-.home-rail-pinned .home-story-description {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  margin: 0;
-  padding: 32px var(--home-gutter);
 }
 
 .home-nature[data-node-id] {
@@ -2364,7 +2347,16 @@ html:has(.home-menu[open]) {
     font-size: 18px;
   }
   .home-story-slide {
-    min-height: var(--panel-height, 65vw);
+    padding: 128px 20px;
+  }
+  .sala-home .home-story-slide h2 {
+    font-size: min(48px, 11.16vw);
+  }
+  .home-story-mobile-break {
+    display: inline;
+  }
+  .home-story-description p {
+    font-size: min(32px, 7.44vw);
   }
   .home-nature[data-node-id] {
     min-height: 350px;

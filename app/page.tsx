@@ -34,6 +34,9 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
     const map = page.querySelector('#location');
     const operator = page.querySelector('#operator');
     const news = page.querySelector('#news');
+    const story = page.querySelector('#story');
+    const description = page.querySelector('#story-description');
+    const compactStory = window.matchMedia('(max-width: 760px)');
     const compactOperator = window.matchMedia('(max-width: 950px)');
     let frame = 0;
     let offset = 0;
@@ -51,6 +54,11 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
       const hide = Boolean(
         filmVisible ||
         (bulletin && bulletin.top <= middle && bulletin.bottom > middle) ||
+        (compactStory.matches &&
+          story &&
+          description &&
+          story.getBoundingClientRect().top <= middle &&
+          description.getBoundingClientRect().bottom > middle) ||
         (partnerPanel &&
           partnerPanel.top <= middle &&
           partnerPanel.bottom > middle) ||

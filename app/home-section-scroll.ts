@@ -13,7 +13,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     );
     const sections = Array.from(
       main.querySelectorAll<HTMLElement>(
-        ':scope > :is(.home-story-transition, section, footer)',
+        ':scope > :is(.home-story-transition, section, footer), :scope > .home-story-transition > .home-story-slide',
       ),
     );
     const map = main.querySelector<HTMLIFrameElement>('.home-map-canvas');
@@ -21,6 +21,8 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     const registration = main.querySelector('#contact');
     const footer = main.querySelector('#footer-navigation');
     const nature = main.querySelector('#Values');
+    const story = main.querySelector('#story');
+    const storyAnchors = ['#location', '#values', '#story', '#story-description'];
     let mapWindow: Window | null = null;
     const wheelPause = 150;
     let lenis: Lenis | null = null;
@@ -77,6 +79,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
         // Match the start of the section reached by the desktop glide.
         const padding =
           target.id === 'operator' ||
+          target.classList.contains('home-story-slide') ||
           (stepping.matches &&
             (target === mapSection ||
               target.id === 'projects' ||
@@ -110,14 +113,14 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       cancel();
       if (!location.hash) return;
       // The map and the pinned statistics depend on the final story height.
-      const delayed = location.hash === '#location' || location.hash === '#values';
+      const delayed = storyAnchors.includes(location.hash);
       pendingAnchorUntil = performance.now() + (delayed ? 12000 : 750);
       if (delayed && main) anchorLayout.observe(main);
       alignAnchor();
     }
 
     function alignDelayedAnchor() {
-      if (location.hash === '#location' || location.hash === '#values') alignAnchor();
+      if (storyAnchors.includes(location.hash)) alignAnchor();
     }
 
     function glide(from: number, to: number, viewportHeight: number) {
@@ -185,27 +188,41 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       const delta =
         event.deltaY *
         (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? height : 1);
-      if (nature && direction > 0) {
+      if (story) {
         const rail = ScrollTrigger.getById('home-story-rail');
-        const natureTop = nature.getBoundingClientRect().top + y;
-        if (rail && y >= rail.start && y < natureTop - 2) {
-          const storyReady = rail.labelToScroll('story-ready');
-          if (y >= storyReady - 2) {
+        const storyTop = story.getBoundingClientRect().top + y;
+        if (rail && y >= rail.start && y <= storyTop + 2) {
+          const statistics = rail.labelToScroll('statistics-ready');
+          if (direction < 0 && y > statistics + 2) {
             event.preventDefault();
-            glide(y, natureTop, height);
+            glide(y, statistics, height);
             return;
           }
-          // Lenis can have scroll distance queued beyond the latest wheel delta.
-          if (Math.max(y, lenis.targetScroll) + delta >= storyReady) {
+          const queued = Math.max(y, lenis.targetScroll) + delta;
+          if (
+            direction > 0 &&
+            y >= statistics - 2 &&
+            y < storyTop - 2 &&
+            queued >= rail.end - height * 0.25
+          ) {
             event.preventDefault();
-            glide(y, storyReady, height);
+            glide(y, storyTop, height);
+            return;
+          }
+          // Include the scroll distance Lenis has already queued.
+          if (direction > 0 && y < statistics - 2 && queued >= statistics) {
+            event.preventDefault();
+            glide(y, statistics, height);
             return;
           }
         }
       }
-      const bounds = sections.map((section) => {
+      const bounds = sections.map((section, index) => {
         const rect = section.getBoundingClientRect();
-        return { top: rect.top + y, bottom: rect.bottom + y };
+        const bottom = story && sections[index + 1] === story
+          ? story.getBoundingClientRect().top
+          : rect.bottom;
+        return { top: rect.top + y, bottom: bottom + y };
       });
       const currentIndex = bounds.findLastIndex(
         ({ top }) => top <= y + scrollPadding() + 2,
@@ -241,17 +258,6 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       glide(y, destination, height);
     }
 
-    function settleStoryHandoff() {
-      alignDelayedAnchor();
-      if (!lenis || !nature || gliding || document.fullscreenElement) return;
-      const rail = ScrollTrigger.getById('home-story-rail');
-      const y = window.scrollY;
-      const natureTop = nature.getBoundingClientRect().top + y;
-      if (!rail || y <= rail.end + 2 || y >= natureTop - 2) return;
-      const destination = lenis.direction < 0 ? rail.end : natureTop;
-      glide(y, destination, window.innerHeight);
-    }
-
     function bindMapWheel() {
       mapWindow?.removeEventListener('wheel', onWheel);
       mapWindow = map?.contentDocument?.defaultView ?? null;
@@ -285,7 +291,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     document.fonts.addEventListener('loadingdone', alignDelayedAnchor);
     window.addEventListener('load', alignDelayedAnchor);
     window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('scrollend', settleStoryHandoff);
+    window.addEventListener('scrollend', alignDelayedAnchor);
     window.addEventListener('pointerdown', cancel);
     window.addEventListener('keydown', cancel);
     window.addEventListener('resize', cancel);
@@ -304,7 +310,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       document.fonts.removeEventListener('loadingdone', alignDelayedAnchor);
       window.removeEventListener('load', alignDelayedAnchor);
       window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('scrollend', settleStoryHandoff);
+      window.removeEventListener('scrollend', alignDelayedAnchor);
       window.removeEventListener('pointerdown', cancel);
       window.removeEventListener('keydown', cancel);
       window.removeEventListener('resize', cancel);

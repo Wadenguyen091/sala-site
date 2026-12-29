@@ -230,7 +230,6 @@ export function HomeStory({
           const coverBeat = 1;
           const headingBeat = 0.35;
           const circleBeat = 0.65;
-          const storyBeat = 1.5;
           const circleEntry = () => (471 / 2251) * stats.clientWidth;
           const circleExit = () => {
             const last = circles[circles.length - 1];
@@ -295,7 +294,7 @@ export function HomeStory({
               trigger: viewport,
               start: 'top top',
               end: () =>
-                `+=${(2 + coverBeat + headingBeat + circleBeat + storyBeat) * viewport.clientHeight + circleExit()}`,
+                `+=${(2 + coverBeat + headingBeat + circleBeat) * viewport.clientHeight + circleExit()}`,
               pin: true,
               scrub: true,
               invalidateOnRefresh: true,
@@ -387,42 +386,24 @@ export function HomeStory({
           );
           timeline.addLabel('statistics-ready', `statistics+=${circleBeat}`);
           const exitBeat = circleExit() / viewport.clientHeight;
-          const story = viewport.querySelector('.home-story-slide');
-          const storyTitle = story?.querySelector('h2');
-          const storyDescription = story?.querySelector(
-            '.home-story-description',
+          timeline.to(
+            [heading, staff],
+            { autoAlpha: 0, duration: exitBeat * 0.25, ease: 'sine.inOut' },
+            `statistics-ready+=${exitBeat * 0.75}`,
           );
-          if (storyTitle && storyDescription) {
-            gsap.set(storyTitle, { autoAlpha: 0, y: 12 });
-            gsap.set(storyDescription, { autoAlpha: 0, y: 8 });
-            timeline.addLabel('story', `statistics-ready+=${exitBeat - 0.18}`);
-            timeline.to(
-              heading,
-              { autoAlpha: 0, duration: 0.22, ease: 'sine.inOut' },
-              'story',
-            );
-            timeline.to(
-              storyTitle,
-              { autoAlpha: 1, y: 0, duration: 0.4, ease: 'sine.inOut' },
-              'story+=0.22',
-            );
-            timeline.to(
-              storyTitle,
-              { autoAlpha: 0, y: -6, duration: 0.24, ease: 'sine.inOut' },
-              'story+=0.84',
-            );
-            timeline.to(
-              storyDescription,
-              { autoAlpha: 1, y: 0, duration: 0.38, ease: 'sine.inOut' },
-              'story+=1.08',
-            );
-            timeline.addLabel('story-ready', 'story+=1.46');
-            timeline.set(
-              storyDescription,
-              { autoAlpha: 1 },
-              `story+=${storyBeat + 0.18}`,
-            );
-          }
+          root.current?.querySelectorAll('.home-story-slide > *').forEach((copy) => {
+            gsap.from(copy, {
+              autoAlpha: 0,
+              y: 16,
+              ease: 'sine.out',
+              scrollTrigger: {
+                trigger: copy.parentElement,
+                start: 'top 85%',
+                end: 'top 15%',
+                scrub: true,
+              },
+            });
+          });
           window.addEventListener('scroll', positionCircles, { passive: true });
           ScrollTrigger.addEventListener('refresh', positionCircles);
           positionCircles();
@@ -507,22 +488,27 @@ export function HomeStory({
             </dl>
           </section>
         </div>
-        <section className="home-story-slide" data-node-id="36065:37754">
-          <h2>
-            Những lớp giá trị
-            <br />
-            làm nên bản giao hưởng
-          </h2>
-          <div className="home-story-description" data-node-id="36065:37755">
-            <p>
-              Tại Sala, các giá trị không tồn tại riêng lẻ.
-              <br />
-              Thiên nhiên, không gian, con người hòa quyện làm nên nhịp sống
-              tinh hoa.
-            </p>
-          </div>
-        </section>
       </div>
+      <section id="story" className="home-story-slide" data-node-id="31429:22117">
+        <h2>
+          Những lớp giá trị
+          <br />
+          làm nên <br className="home-story-mobile-break" />
+          bản giao hưởng
+        </h2>
+      </section>
+      <section
+        id="story-description"
+        className="home-story-slide home-story-description"
+        data-node-id="36170:34578"
+      >
+        <p>
+          Tại Sala, các giá trị không tồn tại riêng lẻ.
+          <br />
+          Thiên nhiên, không gian, con người hòa quyện làm nên nhịp sống tinh
+          hoa.
+        </p>
+      </section>
     </div>
   );
 }
