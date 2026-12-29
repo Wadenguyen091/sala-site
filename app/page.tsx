@@ -32,17 +32,25 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
     const film = page.querySelector('#film');
     const layer = page.querySelector('#Values');
     const map = page.querySelector('#location');
+    const operator = page.querySelector('#operator');
+    const compactOperator = window.matchMedia('(max-width: 950px)');
     let frame = 0;
     let offset = 0;
     const update = () => {
       frame = 0;
       const middle = window.innerHeight / 2;
       const video = film?.getBoundingClientRect();
+      const partnerPanel = compactOperator.matches
+        ? operator?.getBoundingClientRect()
+        : undefined;
       const filmVisible = rail?.classList.contains('home-rail-pinned')
         ? rail.hasAttribute('data-film-visible')
         : video && video.top <= middle && video.bottom > middle;
       const hide = Boolean(
         filmVisible ||
+        (partnerPanel &&
+          partnerPanel.top <= middle &&
+          partnerPanel.bottom > middle) ||
         (layer &&
           map &&
           layer.getBoundingClientRect().top <= middle &&

@@ -1172,9 +1172,11 @@ html:has(.home-menu[open]) {
   position: relative;
   isolation: isolate;
   display: grid;
+  overflow: clip;
   grid-template-columns: minmax(0, 564fr) minmax(0, 604fr);
   gap: 64px;
   padding: 64px;
+  background: #808080;
   color: #fffef2;
 }
 .home-operator-backdrop {
@@ -1191,25 +1193,28 @@ html:has(.home-menu[open]) {
 .home-operator-logo {
   position: relative;
   overflow: hidden;
-  min-height: 380px;
+  min-height: 398.34px;
   border-radius: 4px;
   background: #fff;
 }
 .home-operator-logo img {
   position: absolute;
-  inset: 50% auto auto 50%;
+  inset: calc(50% - 0.67px) auto auto calc(50% + 0.5px);
   transform: translate(-50%, -50%);
   width: min(673px, 119.33%);
+  height: 311px;
   max-width: none;
-  aspect-ratio: 731/210;
   object-fit: contain;
 }
 .home-operator-backdrop[data-investor-layer]::after {
   background: linear-gradient(to left, #a2855d, #8f6833e6);
 }
 .home-operator-logo .home-investor-logo {
-  width: min(75%, 371px);
-  aspect-ratio: auto;
+  inset: 162px auto auto calc(50% - 0.5px);
+  transform: translateX(-50%);
+  width: min(100%, 371px);
+  height: 66px;
+  object-fit: cover;
 }
 .home-news-heading {
   display: flex;
@@ -1940,7 +1945,7 @@ html:has(.home-menu[open]) {
   }
 }
 .home-operator {
-  min-height: 646px;
+  min-height: 720px;
   background: white;
 }
 @media (min-width: 761px) {
@@ -1954,7 +1959,7 @@ html:has(.home-menu[open]) {
   .home-operator {
     display: grid;
     align-content: center;
-    min-height: 100svh;
+    min-height: max(720px, 100svh);
   }
 }
 .home-operator-copy {
@@ -1962,9 +1967,7 @@ html:has(.home-menu[open]) {
   flex-direction: column;
   padding-top: 32px;
   font: 400 16px/1.2 var(--font-sala);
-}
-.home-operator-description > [data-investor-layer] {
-  font-size: 18px;
+  font-feature-settings: 'liga' 0, 'lnum' 1, 'pnum' 1;
 }
 .home-operator-description {
   flex: 1;
@@ -2015,7 +2018,7 @@ html:has(.home-menu[open]) {
 .home-operator-controls {
   display: flex;
   gap: 12px;
-  margin-top: 48px;
+  margin-top: 24px;
 }
 .home-operator-controls button {
   border: 1px solid #e1cfa60a;
@@ -2507,6 +2510,8 @@ html:has(.home-menu[open]) {
   }
   .home-operator .home-operator-panel {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    min-height: 860.75px;
     gap: 40px;
     padding: 40px;
   }
@@ -2515,14 +2520,18 @@ html:has(.home-menu[open]) {
     height: 412px;
   }
   .home-operator-logo img {
+    inset: calc(50% - 0.5px) auto auto 50%;
     width: min(704px, 108.64%);
+    height: 325px;
+  }
+  .home-operator-logo .home-investor-logo {
+    left: calc(50% + 0.5px);
   }
   .home-operator-copy {
     padding-top: 0;
-    font-size: 18px;
   }
-  .home-operator-controls {
-    margin-top: 32px;
+  .sala-home .home-operator-copy h2 {
+    font-size: 32px;
   }
   .home-operator-controls button {
     flex: 1;
@@ -2531,6 +2540,7 @@ html:has(.home-menu[open]) {
 
 @media (max-width: 600px) {
   .home-operator .home-operator-panel {
+    min-height: 788px;
     gap: 24px;
     padding: 24px;
   }
@@ -2538,13 +2548,18 @@ html:has(.home-menu[open]) {
     height: 224px;
   }
   .home-operator-logo img {
+    top: 50%;
     width: min(418px, 122.22%);
+    height: 160px;
   }
   .home-operator-logo .home-investor-logo {
-    width: min(85%, 246px);
+    inset: 50% auto auto 50%;
+    transform: translate(-50%, -50%);
+    width: min(100%, 246px);
+    height: 44px;
   }
-  .home-operator-copy {
-    font-size: 16px;
+  .home-operator-backdrop:not([data-investor-layer]) img {
+    object-position: 36.28% center;
   }
   .home-operator-description > :not([data-investor-layer]) h2 + p {
     margin-top: 16px;

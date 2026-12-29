@@ -76,11 +76,12 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
         if (!target || !main?.contains(target)) return;
         // Match the start of the section reached by the desktop glide.
         const padding =
-          stepping.matches &&
-          (target === mapSection ||
-            target.id === 'projects' ||
-            target === nature ||
-            target === footer)
+          target.id === 'operator' ||
+          (stepping.matches &&
+            (target === mapSection ||
+              target.id === 'projects' ||
+              target === nature ||
+              target === footer))
             ? 0
             : scrollPadding();
         const rail = target.id === 'values' && stepping.matches
