@@ -79,10 +79,10 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
         // Match the start of the section reached by the desktop glide.
         const padding =
           target.id === 'operator' ||
+          target === mapSection ||
           target.classList.contains('home-story-slide') ||
           (stepping.matches &&
-            (target === mapSection ||
-              target.id === 'projects' ||
+            (target.id === 'projects' ||
               target.id === 'news' ||
               target === registration ||
               target === nature ||

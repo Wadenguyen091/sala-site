@@ -1196,9 +1196,9 @@ html:has(.home-menu[open]) {
   isolation: isolate;
   display: grid;
   overflow: clip;
-  grid-template-columns: minmax(0, 564fr) minmax(0, 604fr);
+  grid-template-columns: minmax(0, 564fr) minmax(0, 652fr);
   gap: 64px;
-  padding: 64px;
+  padding: 40px;
   background: #808080;
   color: #fffef2;
 }
@@ -1216,7 +1216,7 @@ html:has(.home-menu[open]) {
 .home-operator-logo {
   position: relative;
   overflow: hidden;
-  min-height: 398.34px;
+  min-height: 504px;
   border-radius: 4px;
   background: #fff;
 }
@@ -1233,8 +1233,8 @@ html:has(.home-menu[open]) {
   background: linear-gradient(to left, #a2855d, #8f6833e6);
 }
 .home-operator-logo .home-investor-logo {
-  inset: 162px auto auto calc(50% - 0.5px);
-  transform: translateX(-50%);
+  inset: 50% auto auto calc(50% - 0.5px);
+  transform: translate(-50%, -50%);
   width: min(100%, 371px);
   height: 66px;
   object-fit: cover;
@@ -1942,14 +1942,13 @@ html:has(.home-menu[open]) {
 .home-operator-copy {
   display: flex;
   flex-direction: column;
-  padding-top: 32px;
+  justify-content: center;
   font: 400 16px/1.2 var(--font-sala);
   font-feature-settings: 'liga' 0, 'lnum' 1, 'pnum' 1;
 }
 .home-operator-description {
-  flex: 1;
   display: grid;
-  align-items: start;
+  align-items: center;
 }
 .home-operator-description > div {
   /* Both descriptions size the same row so switching keeps the controls in place. */
@@ -1995,7 +1994,7 @@ html:has(.home-menu[open]) {
 .home-operator-controls {
   display: flex;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 32px;
 }
 .home-operator-controls button {
   border: 1px solid #e1cfa60a;
@@ -2398,7 +2397,10 @@ html:has(.home-menu[open]) {
     margin-bottom: 24px;
   }
   .home-map-frame {
-    height: 410px;
+    height: 544px;
+  }
+  .home-map-frame::after {
+    display: none;
   }
   .home-collection-caption {
     padding: 16px 8px 8px;
@@ -2496,7 +2498,7 @@ html:has(.home-menu[open]) {
   .home-operator .home-operator-panel {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    min-height: 860.75px;
+    min-height: 0;
     gap: 40px;
     padding: 40px;
   }
@@ -2512,8 +2514,11 @@ html:has(.home-menu[open]) {
   .home-operator-logo .home-investor-logo {
     left: calc(50% + 0.5px);
   }
-  .home-operator-copy {
-    padding-top: 0;
+  .home-operator-controls {
+    margin-top: 24px;
+  }
+  .home-operator-description {
+    align-items: start;
   }
   .sala-home .home-operator-copy h2 {
     font-size: 32px;
@@ -2525,7 +2530,7 @@ html:has(.home-menu[open]) {
 
 @media (max-width: 600px) {
   .home-operator .home-operator-panel {
-    min-height: 788px;
+    min-height: 0;
     gap: 24px;
     padding: 24px;
   }

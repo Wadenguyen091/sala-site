@@ -45,7 +45,7 @@
 
   var LAYOUTS = {
     'section-desktop': { dw: 1344, dh: 536, cams: { overview: [793, 809, 1], plan2d: [1243, 527, 1], master3d: [855, 438, 1], amenity: [855, 438, 1] } },
-    'section-mobile': { dw: 390, dh: 680, cams: { overview: [798, 913, 0.609], plan2d: [1363, 396, 1], master3d: [676, 382, 1.1956], amenity: [676, 382, 1.1956] } },
+    'section-mobile': { dw: 390, dh: 544, cams: { overview: [768.525, 840.7, 1.23], plan2d: [1363, 396, 1], master3d: [953.5, 382.5, .87], amenity: [825, 377.5, .832] } },
     'page-desktop': { dw: 1440, dh: 810, cams: { overview: [792, 808.5, 1.405], plan2d: [1230, 503, 1], master3d: [886.4, 418.4, 1.289], amenity: [886.4, 418.4, 1.289] } },
     'page-landscape': { dw: 932, dh: 430, cams: { overview: [776, 839, 0.7026], plan2d: [1279, 532, 0.6207], master3d: [789.5, 320.4, 0.9667], amenity: [789.5, 320.4, 0.9667] } }
   };
@@ -424,12 +424,20 @@
     this.legend = el('div', 'mm-legend',
       '<ul class="mm-legend__panel" id="' + legendId + '" aria-label="Ký hiệu bản đồ" hidden>' + legendRows + '</ul>' +
       '<button type="button" class="mm-legend__toggle" aria-controls="' + legendId +
-      '" aria-expanded="false" aria-label="Mở chú thích bản đồ">Chú thích' +
+      '" aria-expanded="false" aria-label="Mở chú thích bản đồ"><span>Chú thích</span>' +
+      '<img class="mm-legend__list" src="assets/map/legend-list.svg" alt="">' +
       '<img class="mm-legend__expand" src="assets/map/legend-expand.svg" alt="">' +
       '<img class="mm-legend__close" src="assets/map/legend-collapse.svg" alt=""></button>');
     this.legend.querySelector('button').addEventListener('click', function () {
       self.legendPreference = this.getAttribute('aria-expanded') !== 'true';
+      if (self.legendPreference) self.setMapMenuOpen(false);
       self.setLegendExpanded(self.legendPreference);
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape' || self.legend.hidden || !self.legend.classList.contains('is-expanded')) return;
+      self.legendPreference = false;
+      self.setLegendExpanded(false);
+      self.legend.querySelector('button').focus({ preventScroll: true });
     });
     frame.appendChild(this.legend);
 
@@ -446,6 +454,10 @@
     var switchDropdown = bar.querySelector('.mm-ptabs__dropdown');
     function setSwitchOpen(open, restoreFocus, focusCurrent) {
       if (open === !switchDropdown.hidden) return;
+      if (open && self.mobile && self.legend.classList.contains('is-expanded')) {
+        self.legendPreference = false;
+        self.setLegendExpanded(false);
+      }
       switchTrigger.setAttribute('aria-expanded', String(open));
       switchTrigger.inert = open;
       switchTrigger.hidden = open;
@@ -508,7 +520,7 @@
     function hide() { clearTimeout(self.rotHintT); G.to(h, { autoAlpha: 0, y: -8, duration: 0.3, overwrite: true }); }
     this.showRotateHint = function () {
       var seen = false; try { seen = sessionStorage.getItem('sala-rot-hint') === '1'; } catch (e) { }
-      if (shown || seen || !portrait()) return;
+      if (shown || seen || !portrait() || self.layout === 'section-mobile') return;
       shown = true; try { sessionStorage.setItem('sala-rot-hint', '1'); } catch (e) { }
       G.to(h, { autoAlpha: 1, y: 0, duration: 0.45, ease: 'power3.out', delay: 0.6 });
       self.rotHintT = setTimeout(hide, 7600);
@@ -1636,9 +1648,10 @@
     var panelOverlay = this.panelIsOverlay();
     this.frame.classList.toggle('is-panel-overlay', panelOverlay);
     this.frame.classList.toggle('is-compact-side-panel', !panelOverlay && this.fw < 1100);
-    this.frame.classList.toggle('is-compact-map', this.fw < 720);
+    this.frame.classList.toggle('is-compact-map', this.layout === 'section-mobile');
     this.frame.style.setProperty('--map-frame-height', this.fh + 'px');
     this.setLegendExpanded(this.legendPreference ?? !this.mobile);
+    if (this.selection) this.updatePanelHeader(this.selection.kind, this.selection.item);
     this.root.setAttribute('data-layout', this.layout);
     var ls = this.lineScale = (this.layout === 'section-desktop' || this.layout === 'page-desktop') ? 1 : 0.72;
     var self = this;
@@ -1677,7 +1690,7 @@
     var L = LAYOUTS[this.layout], c = L.cams[map];
     var k = Math.max(this.fw / L.dw, this.fh / L.dh), s = c[2] * k;
     this.layers[map].sMax = s * 3.5;   /* zoom-in limit stays where the designed view put it */
-    if (map === 'overview' || isUrbanMap(map)) {
+    if (this.layout !== 'section-mobile' && (map === 'overview' || isUrbanMap(map))) {
       /* every map opens fully zoomed out (the whole map, feedback 02/11); zooming in is the visitor's choice */
       var b = MAPS[map].bounds, w = this.fw - (this.padRight || 0);
       s = Math.max(w / (b[2] - b[0]), this.fh / (b[3] - b[1]));
@@ -1852,6 +1865,7 @@
 
     var pts = new Map(), start = null, track = [];
     var coop = homeEmbed || this.mode === 'section';
+    function embedded() { return coop && !document.fullscreenElement && !document.webkitFullscreenElement; }
     if (coop) stage.classList.add('is-coop');
     function snapshot() {
       var arr = Array.from(pts.values()), cx = 0, cy = 0;
@@ -1865,7 +1879,7 @@
 
     stage.addEventListener('pointerdown', function (e) {
       if (self.roadLabel) self.roadLabel.classList.remove('is-visible');
-      if (coop && e.pointerType === 'touch') return;
+      if (embedded() && e.pointerType === 'touch') return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       if (self.busy) return;
       self.suppress = false;
@@ -1887,7 +1901,7 @@
       }
       self.suppress = true;
       var c = start.cam, s = c.s;
-      if (!coop && now.n > 1 && start.d) s = self.clampCam(self.active, { s: c.s * (now.d / start.d), tx: 0, ty: 0 }).s;
+      if (!embedded() && now.n > 1 && start.d) s = self.clampCam(self.active, { s: c.s * (now.d / start.d), tx: 0, ty: 0 }).s;
       self.setCam(self.active, { s: s, tx: now.cx - (start.cx - c.tx) * (s / c.s), ty: now.cy - (start.cy - c.ty) * (s / c.s) });
       track.push({ t: performance.now(), x: now.cx, y: now.cy });
       if (track.length > 6) track.shift();
@@ -1922,11 +1936,11 @@
         return { cx: (a.clientX + b.clientX) / 2 - r.left, cy: (a.clientY + b.clientY) / 2 - r.top, cam: { s: c.s, tx: c.tx, ty: c.ty } };
       }
       stage.addEventListener('touchstart', function (e) {
-        if (self.busy) return;
+        if (self.busy || !embedded()) return;
         if (e.touches.length >= 2) { t0 = tsnap(e); self.hideHint(); var L = self.layers[self.active]; if (L.tween) L.tween.kill(); }
       }, { passive: true });
       stage.addEventListener('touchmove', function (e) {
-        if (self.busy) return;
+        if (self.busy || !embedded()) return;
         if (e.touches.length < 2) { self.showHint('Dùng hai ngón tay để di chuyển bản đồ'); return; }
         e.preventDefault();
         if (!t0) t0 = tsnap(e);
@@ -1941,7 +1955,7 @@
 
     // The homepage keeps its embed flag even after entering fullscreen.
     stage.addEventListener('wheel', function (e) {
-      if (coop && !document.fullscreenElement && !document.webkitFullscreenElement) return;
+      if (embedded()) return;
       if (self.busy || e.defaultPrevented || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
       e.preventDefault();
       var p = local(e);
@@ -2778,6 +2792,8 @@
   P.focusSelection = function (animate) {
     var it = this.selection.item, map = this.active;
     this.padRight = this.panelIsOverlay() ? 0 : this.panel.offsetWidth;
+    // The mobile panel covers the entire map. Keep the user's position for when it closes.
+    if (this.layout === 'section-mobile' && !this.padRight) return;
     var layer = this.layers[map], s = layer.cam.s;
     if (map === 'master3d' && this.padRight) s = Math.max(s, layer.sDefault * (1591.52 / 1456));
     var visibleWidth = this.fw - this.padRight;
@@ -2820,14 +2836,24 @@
     this.updateChrome();
   };
 
+  P.updatePanelHeader = function (kind, item) {
+    var isProject = kind === 'project', status = item.status || '';
+    var compact = this.layout === 'section-mobile';
+    var kindEl = this.panel.querySelector('.mm-panel__kind');
+    kindEl.textContent = compact && item.id === 'sarene-residence'
+      ? 'Đang nhận booking'
+      : PANEL_STATUS[status] || (isProject ? 'Dự án' : 'Tiện ích');
+    kindEl.setAttribute('data-status', status);
+    this.panel.querySelector('.mm-panel__close img').src = compact
+      ? (isProject ? 'assets/map/popover-close-mobile.svg' : 'assets/map/popover-close-amenity.svg')
+      : (item.data && item.data.closeIcon) || 'assets/map/popover-close.svg';
+  };
+
   P.renderPanel = function (kind, item) {
     var d = item.data, P2 = this.panel;
     P2.setAttribute('aria-label', d ? d.title : item.name);
     var isProject = kind === 'project', status = item.status || '';
-    var kindEl = P2.querySelector('.mm-panel__kind');
-    kindEl.textContent = PANEL_STATUS[status] || (isProject ? 'Dự án' : 'Tiện ích');
-    kindEl.setAttribute('data-status', status);
-    P2.querySelector('.mm-panel__close img').src = (d && d.closeIcon) || 'assets/map/popover-close.svg';
+    this.updatePanelHeader(kind, item);
     var body = P2.querySelector('.mm-panel__body'), foot = P2.querySelector('.mm-panel__foot');
     var title = d ? d.title : item.name;
     P2.dataset.kind = kind;

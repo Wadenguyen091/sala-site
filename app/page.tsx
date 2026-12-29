@@ -327,32 +327,55 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
               <div data-investor-layer aria-hidden={!showInvestor}>
                 <h2>Chủ đầu tư</h2>
                 <p>
-                  Đại Quang Minh theo đuổi triết lý phát triển dựa trên nền tảng
-                  hạ tầng đồng bộ và quy hoạch tổng thể. Mỗi dự án được đặt
-                  trong một cấu trúc dài hạn, nơi giá trị không chỉ hình thành ở
-                  hiện tại mà còn được bồi đắp theo thời gian.
+                  ĐẠI QUANG MINH (ĐQM), thành viên Tập đoàn THACO, đảm nhiệm vai
+                  trò chủ lực trong hoạt động đầu tư – xây dựng các dự án hạ
+                  tầng đô thị, khu đô thị tích hợp và bất động sản thương mại –
+                  dịch vụ. Với triết lý “Tận tâm vì giá trị thật”, ĐQM kiến tạo
+                  các công trình mang lại giá trị bền vững cho cộng đồng, đối
+                  tác và nền kinh tế.
                 </p>
                 <p>
-                  Cách tiếp cận này hướng đến việc tạo ra giá trị thật cho khách
-                  hàng, đồng thời đóng góp thiết thực cho cộng đồng và sự phát
-                  triển bền vững của xã hội và đất nước. Đó là tầm nhìn dài hạn
-                  xuyên suốt trong mọi quyết định đầu tư và phát triển.
+                  Tập trung vào các mô hình đô thị quy mô lớn, ĐQM phát triển
+                  những khu đô thị hiện đại với hạ tầng đồng bộ, tiện ích đa
+                  dạng và không gian sống hài hòa với thiên nhiên, đồng thời xây
+                  dựng hệ sinh thái thương mại – dịch vụ gồm trung tâm thương
+                  mại, văn phòng, khách sạn và các tổ hợp đa chức năng tại các
+                  vị trí chiến lược.
+                </p>
+                <p>
+                  Các dự án tiêu biểu như Khu đô thị Sala tại Thủ Thiêm thể hiện
+                  rõ định hướng phát triển khu đô thị cao cấp – sinh thái – biểu
+                  tượng, nơi hạ tầng, tiện ích và trải nghiệm sống được tích hợp
+                  liền mạch.
+                </p>
+                <p>
+                  Song song đó, ĐQM đầu tư vào hạ tầng giao thông và khu công
+                  nghiệp chuyên ngành, góp phần thúc đẩy kết nối vùng và tăng
+                  trưởng kinh tế bền vững. Với cách tiếp cận toàn diện và tầm
+                  nhìn dài hạn, ĐQM khẳng định vai trò là nhà phát triển đô thị
+                  uy tín, kiến tạo những giá trị bền vững được bồi đắp theo thời
+                  gian.
                 </p>
               </div>
               <div aria-hidden={showInvestor}>
                 <h2>Đơn vị vận hành</h2>
                 <p>
-                  THISO đảm nhiệm vai trò kinh doanh, phân phối và quản lý vận
-                  hành các dự án bất động sản, đồng thời phát triển và vận hành
-                  hệ sinh thái thương mại - dịch vụ - tiện ích đô thị, với năng
-                  lực quản lý chuyên nghiệp và kinh nghiệm vận hành các tổ hợp
-                  quy mô lớn theo tiêu chuẩn cao cấp.
+                  THISO, thành viên Tập đoàn THACO, hoạt động trong lĩnh vực
+                  quản lý vận hành bất động sản đô thị và hệ sinh thái thương
+                  mại – dịch vụ. Với định hướng “Một điểm đến – Nhiều tiện ích,
+                  dịch vụ” và lấy trải nghiệm khách hàng làm trung tâm, THISO
+                  kiến tạo các điểm đến quy mô lớn: Trung tâm thương mại Thiso
+                  Mall, đại siêu thị số một Hàn Quốc Emart, văn phòng Thisofic,
+                  trung tâm hội nghị – tiệc cưới thế hệ mới Thiskyhall, cùng các
+                  mô hình F&B trải nghiệm khác biệt như nhà hàng Red Junk
+                  Hongkong Fusion và chuỗi Café Beso – café theo chủ đề Mascot
+                  tiên phong tại Việt Nam.
                 </p>
                 <p>
-                  Lấy trải nghiệm người sử dụng làm trọng tâm, THISO bảo đảm
-                  chất lượng vận hành ổn định, đồng bộ và hiệu quả, đồng thời
-                  không ngừng nâng cao chất lượng dịch vụ, góp phần gia tăng
-                  chất lượng sống cho cư dân và khách hàng.
+                  Tại Sala, THISO đóng vai trò đơn vị quản lý vận hành, đảm bảo
+                  sự kết nối liền mạch giữa không gian sống và các hệ sinh thái
+                  tiện ích Sala, góp phần nâng tầm chuẩn sống và kiến tạo trải
+                  nghiệm toàn diện cho cộng đồng cư dân và du khách.
                 </p>
               </div>
             </div>
