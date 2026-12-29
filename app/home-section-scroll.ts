@@ -124,12 +124,12 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       if (storyAnchors.includes(location.hash)) alignAnchor();
     }
 
-    function glide(from: number, to: number, viewportHeight: number) {
+    function glide(from: number, to: number, viewportHeight: number, alongStaff = false) {
       if (!lenis) return;
-      const duration = Math.min(
-        0.88,
-        Math.max(0.52, 0.7 * Math.sqrt(Math.abs(to - from) / viewportHeight)),
-      );
+      const screens = Math.abs(to - from) / viewportHeight;
+      const duration = alongStaff
+        ? Math.min(2.2, Math.max(0.7, 0.55 * screens))
+        : Math.min(0.88, Math.max(0.52, 0.7 * Math.sqrt(screens)));
       glideOrigin = from;
       glideDirection = Math.sign(to - from);
       locked = true;
@@ -206,7 +206,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
           const statistics = rail.labelToScroll('statistics-ready');
           if (direction < 0 && y > statistics + 2) {
             event.preventDefault();
-            glide(y, statistics, height);
+            glide(y, statistics, height, true);
             return;
           }
           const queued = Math.max(y, lenis.targetScroll) + delta;
@@ -217,13 +217,13 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
             queued >= rail.labelToScroll('circles-exited')
           ) {
             event.preventDefault();
-            glide(y, storyTop, height);
+            glide(y, storyTop, height, true);
             return;
           }
           // Include the scroll distance Lenis has already queued.
           if (direction > 0 && y < statistics - 2 && queued >= statistics) {
             event.preventDefault();
-            glide(y, statistics, height);
+            glide(y, statistics, height, true);
             return;
           }
         }

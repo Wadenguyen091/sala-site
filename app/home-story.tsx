@@ -244,31 +244,49 @@ export function HomeStory({
           gsap.set(circles, { autoAlpha: 0 });
           const loadingCurve = new AbortController();
           let staffHeightAt: ((x: number) => number) | undefined;
-          const positionCircles = () => {
-            const trigger = timeline.scrollTrigger;
-            if (!trigger || timeline.labels['statistics-ready'] === undefined) return;
-            const distance = window.scrollY - trigger.labelToScroll('statistics-ready');
-            const x = distance < 0
-              ? circleEntry() * Math.min(1, -distance / (circleBeat * viewport.clientHeight))
-              : -Math.min(distance, circleExit());
+          const measureStaff = () => {
             const width = staff.clientWidth;
-            const height = staff.clientHeight;
+            return {
+              width,
+              height: staff.clientHeight,
+              entry: circleEntry(),
+              exit: circleExit(),
+              centers: Array.from(circles, (circle) =>
+                (circle.offsetLeft + circle.offsetWidth / 2) / width,
+              ),
+            };
+          };
+          let geometry = measureStaff();
+          let previousX: number | undefined;
+          const positionCircles = () => {
+            const ready = timeline.labels['statistics-ready'];
+            if (ready === undefined) return;
+            const time = timeline.time();
+            const { width, height, entry, exit, centers } = geometry;
+            const x = time < ready
+              ? entry * Math.min(1, (ready - time) / circleBeat)
+              : -exit * Math.min(1, (time - ready) / (timeline.labels['circles-exited'] - ready));
+            if (x === previousX) return;
+            previousX = x;
             const heightAt = staffHeightAt;
-            const offsets = Array.from(circles, (circle) => {
-              if (!heightAt || !width || !x) return 0;
-              const rest =
-                (circle.offsetLeft + circle.offsetWidth / 2) / width;
-              return (heightAt(rest) - heightAt(rest + x / width)) * height;
-            });
-            // Apply both axes together, including when the SVG loads late.
             circles.forEach((circle, index) => {
-              circle.style.translate = `${x}px ${offsets[index]}px`;
+              const rest = centers[index];
+              const y = heightAt && width && x
+                ? (heightAt(rest) - heightAt(rest + x / width)) * height
+                : 0;
+              circle.style.translate = `${x}px ${y}px`;
             });
+          };
+          const refreshStaff = () => {
+            geometry = measureStaff();
+            previousX = undefined;
+            positionCircles();
           };
           void loadStaffCurve(staff.src, loadingCurve.signal)
             .then((curve) => {
               if (loadingCurve.signal.aborted) return;
               staffHeightAt = curve;
+              previousX = undefined;
               positionCircles();
             })
             .catch(() => undefined);
@@ -357,6 +375,7 @@ export function HomeStory({
             'utilities-cover',
           );
           timeline.eventCallback('onUpdate', () => {
+            positionCircles();
             const covered =
               timeline.time() >= timeline.labels['utilities-cover'] + coverBeat;
             const visible = timeline.time() > 0 && !covered;
@@ -398,13 +417,11 @@ export function HomeStory({
           );
           // Leave room for the title reveal and the next message on the same staff.
           timeline.set(heading, { autoAlpha: 0 }, `+=${storyFadeBeat + 1}`);
-          window.addEventListener('scroll', positionCircles, { passive: true });
-          ScrollTrigger.addEventListener('refresh', positionCircles);
+          ScrollTrigger.addEventListener('refresh', refreshStaff);
           positionCircles();
           return () => {
             loadingCurve.abort();
-            window.removeEventListener('scroll', positionCircles);
-            ScrollTrigger.removeEventListener('refresh', positionCircles);
+            ScrollTrigger.removeEventListener('refresh', refreshStaff);
             circles.forEach((circle) => circle.style.removeProperty('translate'));
             filmCovered.current = false;
             updateFilmPlayback.current();
@@ -431,7 +448,7 @@ export function HomeStory({
             // Cancel the panel's vertical travel while the staff is pinned.
             reveal.fromTo(
               copy,
-              { y: () => -panel.clientHeight },
+              { y: () => -panel.clientHeight + 36 },
               { y: () => panel.clientHeight, duration: 2, ease: 'none' },
             );
             const fadeDuration = panel.id === 'story' ? storyFadeBeat : 0.5;

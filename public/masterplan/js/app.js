@@ -471,7 +471,8 @@
     this.setMapMenuOpen = setSwitchOpen;
     switchTrigger.addEventListener('click', function (event) { if (!self.busy) setSwitchOpen(true, false, event.detail === 0); });
     switchDropdown.addEventListener('click', function (event) {
-      if (event.target.closest('button')) setSwitchOpen(false, true);
+      // Only keyboard activation needs focus restored to the collapsed trigger.
+      if (event.target.closest('button')) setSwitchOpen(false, event.detail === 0);
     });
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape' || switchDropdown.hidden) return;

@@ -21,7 +21,7 @@ export function HomeMap() {
       <div className="home-map-frame">
         <iframe
           className="home-map-canvas"
-          src="/masterplan/masterplan.html?embed=homepage&v=mobile-map"
+          src="/masterplan/masterplan.html?embed=homepage&v=map-focus"
           title="Bản đồ Masterplan SALA"
           loading="lazy"
           allowFullScreen
