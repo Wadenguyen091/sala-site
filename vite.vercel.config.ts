@@ -42,7 +42,6 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: 'first-paint', test: /home-first-paint\.ts$/ },
-            { name: 'scene-previews', test: /home-scene-previews\.ts$/ },
             { name: 'vendor', test: /node_modules/ },
           ],
         },

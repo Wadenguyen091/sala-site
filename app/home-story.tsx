@@ -474,7 +474,7 @@ export function HomeStory({
                 muted
                 loop
                 playsInline
-                preload="metadata"
+                preload="none"
                 aria-label="Video giới thiệu Sala"
               >
                 <source src="/assets/sala-tvc-web.mp4" type="video/mp4" />

@@ -13,7 +13,7 @@ import { UnavailableNotice } from './unavailable-notice';
 import { useHomeSectionScroll } from './home-section-scroll';
 import './home.css';
 
-export default function Home() {
+export default function Home({ heroRevealed = false }: { heroRevealed?: boolean }) {
   const home = useRef<HTMLElement>(null);
   const footerContactTitle = useRef<HTMLHeadingElement>(null);
   const floating = useRef<HTMLDivElement>(null);
@@ -126,7 +126,11 @@ export default function Home() {
       }}
     >
       <UnavailableNotice request={noticeRequest} />
-      <HomeLoading key={homeReturn} returningHome={homeReturn > 0} />
+      <HomeLoading
+        key={homeReturn}
+        returningHome={homeReturn > 0}
+        heroRevealed={heroRevealed && homeReturn === 0}
+      />
       <Header onReturnHome={returnToHome} />
       <HomeStory
         hero={
@@ -140,7 +144,7 @@ export default function Home() {
               src="/assets/dev/home-hero.webp"
               className="home-cover home-hero-full"
               alt=""
-              fetchPriority="high"
+              fetchPriority="low"
               decoding="async"
               onLoad={(event) => {
                 event.currentTarget.dataset.loaded = '';

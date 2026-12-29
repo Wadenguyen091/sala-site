@@ -26,8 +26,14 @@ function getEntryVariant(): LoadingVariant | null {
     : 'arrival';
 }
 
-export function HomeLoading({ returningHome }: { returningHome: boolean }) {
-  const [phase, setPhase] = useState('loading');
+export function HomeLoading({
+  returningHome,
+  heroRevealed,
+}: {
+  returningHome: boolean;
+  heroRevealed: boolean;
+}) {
+  const [phase, setPhase] = useState(heroRevealed ? 'done' : 'loading');
   const [variant, setVariant] = useState(() =>
     returningHome ? 'return' : getEntryVariant(),
   );
@@ -109,7 +115,7 @@ export function HomeLoading({ returningHome }: { returningHome: boolean }) {
         held = true;
         if (ready) reveal();
       },
-      reducedMotion ? 0 : 850,
+      reducedMotion ? 0 : Math.max(0, 850 - performance.now()),
     );
     const deadline = window.setTimeout(reveal, 3200);
 
