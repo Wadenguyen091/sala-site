@@ -8,6 +8,9 @@ import { Asset } from './sections';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+const utilitiesFadeBeat = 0.2;
+const storyFadeBeat = 0.4;
+
 const statistics = [
   ['20+', 'Tiện ích đẳng cấp', 'Đồng bộ'],
   ['>150ha', 'Lâm viên sinh thái', 'nguyên bản'],
@@ -233,7 +236,8 @@ export function HomeStory({
           const circleEntry = () => (471 / 2251) * stats.clientWidth;
           const circleExit = () => {
             const last = circles[circles.length - 1];
-            return last.offsetLeft + last.offsetWidth;
+            // Offset measurements round to whole pixels, so clear the last edge.
+            return last.offsetLeft + last.offsetWidth + 2;
           };
           gsap.set(staff, { '--staff-reveal': '0%' });
           gsap.set(heading, { autoAlpha: 0 });
@@ -294,7 +298,7 @@ export function HomeStory({
               trigger: viewport,
               start: 'top top',
               end: () =>
-                `+=${(3 + coverBeat + headingBeat + circleBeat) * viewport.clientHeight + circleExit()}`,
+                `+=${(3 + coverBeat + headingBeat + circleBeat + utilitiesFadeBeat + storyFadeBeat) * viewport.clientHeight + circleExit()}`,
               pin: true,
               scrub: true,
               invalidateOnRefresh: true,
@@ -386,13 +390,14 @@ export function HomeStory({
           );
           timeline.addLabel('statistics-ready', `statistics+=${circleBeat}`);
           const exitBeat = circleExit() / viewport.clientHeight;
+          timeline.addLabel('circles-exited', `statistics-ready+=${exitBeat}`);
           timeline.to(
             heading,
-            { autoAlpha: 0, duration: exitBeat * 0.25, ease: 'sine.inOut' },
-            `statistics-ready+=${exitBeat * 0.75}`,
+            { autoAlpha: 0, duration: utilitiesFadeBeat, ease: 'sine.inOut' },
+            'circles-exited',
           );
-          // The staff stays pinned for the transition between the two messages.
-          timeline.set(heading, { autoAlpha: 0 }, '+=1');
+          // Leave room for the title reveal and the next message on the same staff.
+          timeline.set(heading, { autoAlpha: 0 }, `+=${storyFadeBeat + 1}`);
           window.addEventListener('scroll', positionCircles, { passive: true });
           ScrollTrigger.addEventListener('refresh', positionCircles);
           positionCircles();
@@ -429,8 +434,14 @@ export function HomeStory({
               { y: () => -panel.clientHeight },
               { y: () => panel.clientHeight, duration: 2, ease: 'none' },
             );
+            const fadeDuration = panel.id === 'story' ? storyFadeBeat : 0.5;
             reveal
-              .fromTo(copy, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0.5)
+              .fromTo(
+                copy,
+                { autoAlpha: 0 },
+                { autoAlpha: 1, duration: fadeDuration },
+                1 - fadeDuration,
+              )
               .to(copy, { autoAlpha: 0, duration: 0.5 }, 1);
           } else {
             reveal

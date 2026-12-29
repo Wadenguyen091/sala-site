@@ -203,7 +203,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
             direction > 0 &&
             y >= statistics - 2 &&
             y < storyTop - 2 &&
-            queued >= storyTop - height * 0.25
+            queued >= rail.labelToScroll('circles-exited')
           ) {
             event.preventDefault();
             glide(y, storyTop, height);
