@@ -41,7 +41,11 @@ export default defineConfig({
       output: {
         codeSplitting: {
           groups: [
-            { name: 'first-paint', test: /home-(first-paint|scene-previews)\.ts$/ },
+            { name: 'scene-previews', test: /home-scene-previews\.ts$/, priority: 2 },
+            { name: 'first-paint', test: /home-first-paint\.ts$/, priority: 2 },
+            { name: 'story-assets', test: /home-story-assets\.ts$/, priority: 3 },
+            { name: 'motion', test: /node_modules[\\/](gsap|@gsap|lenis)[\\/]/, priority: 1 },
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 1 },
             { name: 'vendor', test: /node_modules/ },
           ],
         },

@@ -109,6 +109,16 @@
       if (iframe.contentWindow) iframe.contentWindow.location.hash = location.hash;
     });
 
+    // A failed module can end the frame's load event without mounting the app.
+    // Retry once in a fresh document, keeping the preview visible throughout.
+    iframe.addEventListener('load', () => {
+      if (waiting.hidden || target.searchParams.has('retry')) return;
+      if (!iframe.contentDocument?.getElementById('sala-bootstrap')) return;
+      target.searchParams.set('retry', '1');
+      target.hash = location.hash;
+      iframe.src = target.href;
+    });
+
     function resizePreview() {
       const scale = frame.getBoundingClientRect().width / width;
       iframe.style.transform = `scale(${scale})`;
