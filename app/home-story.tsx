@@ -294,7 +294,7 @@ export function HomeStory({
               trigger: viewport,
               start: 'top top',
               end: () =>
-                `+=${(2 + coverBeat + headingBeat + circleBeat) * viewport.clientHeight + circleExit()}`,
+                `+=${(3 + coverBeat + headingBeat + circleBeat) * viewport.clientHeight + circleExit()}`,
               pin: true,
               scrub: true,
               invalidateOnRefresh: true,
@@ -387,10 +387,12 @@ export function HomeStory({
           timeline.addLabel('statistics-ready', `statistics+=${circleBeat}`);
           const exitBeat = circleExit() / viewport.clientHeight;
           timeline.to(
-            [heading, staff],
+            heading,
             { autoAlpha: 0, duration: exitBeat * 0.25, ease: 'sine.inOut' },
             `statistics-ready+=${exitBeat * 0.75}`,
           );
+          // The staff stays pinned for the transition between the two messages.
+          timeline.set(heading, { autoAlpha: 0 }, '+=1');
           window.addEventListener('scroll', positionCircles, { passive: true });
           ScrollTrigger.addEventListener('refresh', positionCircles);
           positionCircles();
@@ -410,18 +412,31 @@ export function HomeStory({
         root.current?.querySelectorAll('.home-story-slide').forEach((panel) => {
           const copy = panel.firstElementChild;
           if (!copy) return;
-          // The copy reaches its final position at the section's scroll stop.
-          gsap.timeline({
-            defaults: { ease: 'sine.inOut', duration: 1 },
+          const reveal = gsap.timeline({
+            defaults: { ease: 'sine.inOut' },
             scrollTrigger: {
               trigger: panel,
-              start: 'top 90%',
-              end: 'bottom 10%',
+              start: 'top bottom',
+              end: 'bottom top',
               scrub: true,
+              invalidateOnRefresh: true,
             },
-          })
-            .fromTo(copy, { autoAlpha: 0, y: 64 }, { autoAlpha: 1, y: 0 })
-            .to(copy, { autoAlpha: 0, y: 64 });
+          });
+          if (viewport.classList.contains('home-rail-pinned')) {
+            // Cancel the panel's vertical travel while the staff is pinned.
+            reveal.fromTo(
+              copy,
+              { y: () => -panel.clientHeight },
+              { y: () => panel.clientHeight, duration: 2, ease: 'none' },
+            );
+            reveal
+              .fromTo(copy, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, 0.5)
+              .to(copy, { autoAlpha: 0, duration: 0.5 }, 1);
+          } else {
+            reveal
+              .fromTo(copy, { autoAlpha: 0, y: 64 }, { autoAlpha: 1, y: 0, duration: 1 })
+              .to(copy, { autoAlpha: 0, y: 64, duration: 1 });
+          }
         });
       });
       return () => media.revert();

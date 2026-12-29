@@ -1601,6 +1601,15 @@ html:has(.home-menu[open]) {
   background: white;
   font-feature-settings: 'liga' 0, 'lnum' 1, 'pnum' 1;
 }
+.home-story-transition:has(.home-rail-pinned) .home-story-slide {
+  position: relative;
+  z-index: 3;
+  background: transparent;
+  pointer-events: none;
+}
+.home-story-transition:has(.home-rail-pinned) #story {
+  margin-top: -200svh;
+}
 .sala-home .home-story-slide h2 {
   font: 500 clamp(36px, 5vw, 72px)/1.2 var(--home-serif);
   color: #675145;
