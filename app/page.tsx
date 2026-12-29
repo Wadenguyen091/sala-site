@@ -524,7 +524,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
             aria-label="Về đầu trang"
             onClick={backToTop}
           >
-            <Asset name="dev/floating-caret.svg" />
+            <Asset name="dev/floating-caret.svg" eager />
           </button>
         </div>
         <div className="home-footer-bottom">
