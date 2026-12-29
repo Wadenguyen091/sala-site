@@ -247,14 +247,20 @@ export function HomeStory({
           const updateCircleHeights = () => {
             const heightAt = staffHeightAt;
             if (!heightAt || !staff.clientWidth) return;
+            // A delayed SVG response can arrive after GSAP has restored the
+            // horizontal transform. Measure the rendered offset, not its cache.
+            const first = circles[0];
+            const offset =
+              first.getBoundingClientRect().left -
+              stats.getBoundingClientRect().left -
+              first.offsetLeft;
+            const entry = Math.abs(offset) < 1 ? 0 : offset / staff.clientWidth;
             circles.forEach((circle, index) => {
               const rest =
                 (circle.offsetLeft +
                   circle.offsetWidth / 2 -
                   staff.offsetLeft) /
                 staff.clientWidth;
-              const entry =
-                Number(gsap.getProperty(circle, 'x')) / staff.clientWidth;
               // Follow the staff while moving and land at the Figma position.
               const y =
                 (heightAt(rest) - heightAt(rest + entry)) * staff.clientHeight;
