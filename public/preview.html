@@ -97,26 +97,42 @@
       }, 1350);
     }
 
-    window.addEventListener('message', (event) => {
-      if (event.origin !== location.origin || event.source !== iframe.contentWindow ||
-          event.data !== 'sala-preview-ready') return;
+    function finishPreview() {
+      clearTimeout(watchdog);
       waiting.hidden = true;
       delete waiting.dataset.revealed;
       delete iframe.dataset.heroRevealed;
       frame.removeAttribute('aria-busy');
+    }
+    window.addEventListener('message', (event) => {
+      if (event.origin !== location.origin || event.source !== iframe.contentWindow ||
+          event.data !== 'sala-preview-ready') return;
+      finishPreview();
     });
     window.addEventListener('hashchange', () => {
       if (iframe.contentWindow) iframe.contentWindow.location.hash = location.hash;
     });
 
-    // A failed module can end the frame's load event without mounting the app.
-    // Retry once in a fresh document, keeping the preview visible throughout.
-    iframe.addEventListener('load', () => {
-      if (waiting.hidden || target.searchParams.has('retry')) return;
-      if (!iframe.contentDocument?.getElementById('sala-bootstrap')) return;
+    // A stalled module may prevent the frame's load event from ever firing.
+    // Keep the preview visible and retry once, unless the app has already mounted.
+    function checkPreview() {
+      if (waiting.hidden) return;
+      const doc = iframe.contentDocument;
+      if (doc?.querySelector('#root .sala-home') && !doc.getElementById('sala-bootstrap')) {
+        finishPreview();
+        return;
+      }
+      if (target.searchParams.has('retry')) return;
+      clearTimeout(watchdog);
       target.searchParams.set('retry', '1');
       target.hash = location.hash;
       iframe.src = target.href;
+      watchdog = window.setTimeout(checkPreview, 12000);
+    }
+    let watchdog = window.setTimeout(checkPreview, 12000);
+    iframe.addEventListener('load', () => {
+      if (iframe.contentDocument?.URL === 'about:blank') return;
+      checkPreview();
     });
 
     function resizePreview() {

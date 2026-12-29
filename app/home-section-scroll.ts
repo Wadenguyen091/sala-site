@@ -22,6 +22,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
     const footer = main.querySelector('#footer-navigation');
     const nature = main.querySelector('#Values');
     const story = main.querySelector('#story');
+    const intro = main.querySelector('#vision');
     const storyAnchors = ['#location', '#values', '#story', '#story-description'];
     let mapWindow: Window | null = null;
     const wheelPause = 150;
@@ -191,6 +192,16 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
       if (story) {
         const rail = ScrollTrigger.getById('home-story-rail');
         const storyTop = story.getBoundingClientRect().top + y;
+        if (rail && intro && direction > 0 && y < rail.start) {
+          // Land on the introduction before the circular video reveal, even for a large wheel delta.
+          const introTop = intro.getBoundingClientRect().top + y;
+          const introStop = introTop + Math.min(64, height * 0.09);
+          if (y < introStop - 2 && y + delta >= introStop) {
+            event.preventDefault();
+            glide(y, introStop, height);
+            return;
+          }
+        }
         if (rail && y >= rail.start && y <= storyTop + 2) {
           const statistics = rail.labelToScroll('statistics-ready');
           if (direction < 0 && y > statistics + 2) {

@@ -179,9 +179,9 @@ export function HomeStory({
         const introduction = gsap.timeline({
           scrollTrigger: {
             trigger: text,
-            start: 'bottom 50%',
+            start: 'bottom 65%',
             endTrigger: viewport,
-            end: 'top 12%',
+            end: 'top 46%',
             scrub: true,
           },
         });

@@ -2320,6 +2320,7 @@ html:has(.home-menu[open]) {
   }
   .home-rail {
     --panel-height: 65vw;
+    overflow: clip;
   }
   .home-rail-track {
     flex-direction: column;
@@ -2334,6 +2335,7 @@ html:has(.home-menu[open]) {
     display: grid;
     gap: 20px;
     width: 100%;
+    min-width: 0;
     padding: 48px 20px;
     aspect-ratio: auto;
   }
@@ -2347,6 +2349,7 @@ html:has(.home-menu[open]) {
   }
   .home-rail-stats dl {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 20px;
   }
   .home-rail-stats dl > div {
@@ -2356,6 +2359,7 @@ html:has(.home-menu[open]) {
   }
   .home-story-slide {
     padding: 128px 20px;
+    background: #fff url('/assets/dev/stats-staff.svg') center / 180% 52% no-repeat;
   }
   .sala-home .home-story-slide h2 {
     font-size: min(48px, 11.16vw);

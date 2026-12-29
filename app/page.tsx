@@ -34,8 +34,11 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
     const map = page.querySelector('#location');
     const operator = page.querySelector('#operator');
     const news = page.querySelector('#news');
-    const story = page.querySelector('#story');
-    const description = page.querySelector('#story-description');
+    const mobileContent = Array.from(page.querySelectorAll(
+      '.home-intro-copy, #film, #values, #story, #story-description, #Values, #location, ' +
+      '.home-collection-heading, #projects, #operator, #news, .home-register-panel, ' +
+      '.home-footer .home-socials, .home-footer-contact, .home-footer-back-top',
+    ));
     const compactStory = window.matchMedia('(max-width: 760px)');
     const compactOperator = window.matchMedia('(max-width: 950px)');
     let frame = 0;
@@ -43,6 +46,12 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
     const update = () => {
       frame = 0;
       const middle = window.innerHeight / 2;
+      const fixedTop = controls.getBoundingClientRect().top - offset;
+      const fixedBottom = fixedTop + controls.offsetHeight;
+      const overlapsContent = compactStory.matches && mobileContent.some((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top < fixedBottom && rect.bottom > fixedTop;
+      });
       const video = film?.getBoundingClientRect();
       const bulletin = news?.getBoundingClientRect();
       const partnerPanel = compactOperator.matches
@@ -54,11 +63,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
       const hide = Boolean(
         filmVisible ||
         (bulletin && bulletin.top <= middle && bulletin.bottom > middle) ||
-        (compactStory.matches &&
-          story &&
-          description &&
-          story.getBoundingClientRect().top <= middle &&
-          description.getBoundingClientRect().bottom > middle) ||
+        overlapsContent ||
         (partnerPanel &&
           partnerPanel.top <= middle &&
           partnerPanel.bottom > middle) ||
@@ -69,7 +74,6 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
       );
       controls.inert = hide;
       controls.toggleAttribute('data-retracted', hide);
-      const fixedTop = controls.getBoundingClientRect().top - offset;
       const nextOffset = Math.min(
         0,
         title.getBoundingClientRect().top - fixedTop,
