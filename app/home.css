@@ -1254,11 +1254,6 @@ html:has(.home-menu[open]) {
   margin: 0;
   padding: 0;
 }
-.home-news li img {
-  width: 100%;
-  aspect-ratio: 16/9;
-  object-fit: cover;
-}
 .home-register {
   isolation: isolate;
   background: #675145 url('/assets/dev/register-background-preview.webp') center
@@ -2767,6 +2762,8 @@ html:has(.home-menu[open]) {
 }
 .home-news-thumbnail {
   display: block;
+  position: relative;
+  aspect-ratio: 16/9;
   overflow: hidden;
   border-radius: 4px;
 }

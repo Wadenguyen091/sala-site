@@ -810,7 +810,7 @@ export function News() {
       <div className="home-news-layout">
         <article className="home-news-feature">
           <div className="home-news-image">
-            <Asset name="dev/news-sala.jpg" className="home-cover" />
+            <SceneImage name="dev/news-sala.jpg" preview="dev/news-sala-preview.webp" />
           </div>
           <NewsMeta date="13/01/2026" />
           <h3>Sala mở bán hai dự án Sarene và Savila</h3>
@@ -831,7 +831,10 @@ export function News() {
             {articles.map(([thumbnail, timestamp, headline]) => (
               <li key={headline}>
                 <span className="home-news-thumbnail">
-                  <Asset name={`dev/${thumbnail}`} />
+                  <SceneImage
+                    name={`dev/${thumbnail}`}
+                    preview={`dev/${thumbnail.split('.')[0]}-preview.webp`}
+                  />
                 </span>
                 <div>
                   <NewsMeta date={timestamp} />

@@ -4,14 +4,21 @@ export function SceneImage({
   name,
   alt = '',
   mobile,
+  preview,
 }: {
   name: string;
   alt?: string;
   mobile?: string;
+  preview?: string;
 }) {
   return (
     <>
-      <img className="home-cover" src={scenePreviews[name]} alt={alt} />
+      <img
+        className="home-cover"
+        src={preview ? '/assets/' + preview : scenePreviews[name]}
+        loading={preview ? 'lazy' : undefined}
+        alt={alt}
+      />
       <picture>
         {mobile && (
           <source media="(max-width: 760px)" srcSet={'/assets/' + mobile} />
