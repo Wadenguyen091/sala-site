@@ -87,6 +87,15 @@ export function HomeStory({
       }
     };
     updateFilmPlayback.current = syncPlayback;
+    const preload = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        film.preload = 'metadata';
+        preload.disconnect();
+      },
+      { rootMargin: '720px 0px' },
+    );
+    preload.observe(frame);
     const observer = new IntersectionObserver(
       ([entry]) => {
         inView = entry.isIntersecting;
@@ -98,6 +107,7 @@ export function HomeStory({
     document.addEventListener('visibilitychange', syncPlayback);
     return () => {
       updateFilmPlayback.current = () => {};
+      preload.disconnect();
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncPlayback);
       film.removeEventListener('loadeddata', showFrame);
