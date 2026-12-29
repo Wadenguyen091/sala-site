@@ -255,10 +255,9 @@ export function HomeStory({
                 staff.clientWidth;
               const entry =
                 Number(gsap.getProperty(circle, 'x')) / staff.clientWidth;
-              const centerY =
-                staff.offsetTop +
-                (1 - heightAt(rest + entry)) * staff.clientHeight;
-              const y = centerY - circle.offsetTop - circle.offsetHeight / 2;
+              // Follow the staff while moving and land at the Figma position.
+              const y =
+                (heightAt(rest) - heightAt(rest + entry)) * staff.clientHeight;
               setCircleHeight[index](y);
             });
           };
@@ -397,6 +396,7 @@ export function HomeStory({
             },
             'statistics',
           );
+          timeline.addLabel('statistics-ready');
           timeline.to(circles, {
             x: () => -circleExit(),
             duration: circleExit() / viewport.clientHeight,
@@ -495,10 +495,10 @@ export function HomeStory({
           <section
             id="values"
             className="home-rail-stats"
-            data-node-id="36104:41452"
+            data-node-id="31429:19993"
           >
-            <Asset name="dev/imgGroup.svg" className="home-staff" />
-            <h2 data-node-id="36104:41464">
+            <Asset name="dev/stats-staff.svg" className="home-staff" eager />
+            <h2 data-node-id="36234:31579">
               Tiện ích đẳng cấp
               <br />
               Đồng bộ

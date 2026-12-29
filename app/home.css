@@ -1530,19 +1530,25 @@ html:has(.home-menu[open]) {
   overflow: hidden;
   background: #fff;
 }
+.home-rail-stats h2,
+.home-rail-stats dd {
+  font: 400 48px/1.2 var(--home-serif);
+  font-feature-settings: 'liga' 0, 'lnum' 1, 'pnum' 1;
+}
 .home-rail-stats h2 {
   position: absolute;
   left: calc(64 / 2251 * 100%);
   top: calc(64 / 720 * 100%);
-  font: 400 clamp(28px, 4.444vw, 64px)/1.2 var(--font-sala);
+  font-size: clamp(32px, 5vw, 72px);
+  color: #675145;
 }
 .home-staff {
   --staff-reveal: 112%;
   position: absolute;
-  left: 2.22%;
-  bottom: 5.86%;
-  width: 94.4%;
-  height: 76.22%;
+  left: 0;
+  bottom: calc(125.7 / 720 * 100%);
+  width: calc(2175.09 / 2251 * 100%);
+  height: calc(541.785 / 720 * 100%);
   object-fit: fill;
   transform: scaleY(-1);
   mask-image: linear-gradient(
@@ -1563,36 +1569,38 @@ html:has(.home-menu[open]) {
   align-items: center;
   justify-content: center;
   text-align: center;
-  width: 16.04%;
+  width: calc(361 / 2251 * 100%);
   aspect-ratio: 1;
   border: 1px solid #e1cfa6;
   border-radius: 50%;
   background: #fff;
   gap: 12px;
   color: #947962;
+  font-family: 'Optima VU', sans-serif;
   font-size: clamp(12px, 1.25vw, 18px);
+  font-feature-settings: 'liga' 0, 'lnum' 1, 'pnum' 1;
   line-height: 1.2;
 }
 .home-rail-stats dl > div:nth-child(1) {
-  left: 15.41%;
-  top: 33.72%;
+  left: calc(347 / 2251 * 100%);
+  top: calc(242.77 / 720 * 100%);
 }
 .home-rail-stats dl > div:nth-child(2) {
-  left: 35.9%;
-  top: 8.86%;
+  left: calc(815 / 2251 * 100%);
+  top: calc(61.77 / 720 * 100%);
 }
 .home-rail-stats dl > div:nth-child(3) {
-  left: 56.86%;
-  top: 26.22%;
+  left: calc(1315 / 2251 * 100%);
+  top: calc(241.77 / 720 * 100%);
 }
 .home-rail-stats dl > div:nth-child(4) {
-  left: 80.59%;
-  top: 38.02%;
+  left: calc(1814 / 2251 * 100%);
+  top: calc(358.77 / 720 * 100%);
 }
 .home-rail-stats dd {
   margin: 0;
   color: #bc8e49;
-  font-size: clamp(20px, 3.33vw, 48px);
+  font-size: clamp(24px, calc(100vw / 30), 48px);
 }
 .home-story-slide {
   position: sticky;
@@ -2335,8 +2343,38 @@ html:has(.home-menu[open]) {
   .home-rail {
     --panel-height: 65vw;
   }
+  .home-rail-track {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+  .home-rail-video {
+    width: 100%;
+    height: var(--panel-height);
+  }
   .home-rail-stats {
-    width: calc(2251 / 720 * var(--panel-height));
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    padding: 48px 20px;
+    aspect-ratio: auto;
+  }
+  .home-staff {
+    display: none;
+  }
+  .home-rail-stats h2,
+  .home-rail-stats dd {
+    position: static;
+    font-size: min(48px, calc(48 / 430 * 100vw));
+  }
+  .home-rail-stats dl {
+    display: grid;
+    gap: 20px;
+  }
+  .home-rail-stats dl > div {
+    position: static;
+    width: 100%;
+    font-size: 18px;
   }
   .home-story-slide {
     min-height: var(--panel-height, 65vw);
