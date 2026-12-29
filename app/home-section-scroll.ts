@@ -80,6 +80,8 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
           (stepping.matches &&
             (target === mapSection ||
               target.id === 'projects' ||
+              target.id === 'news' ||
+              target === registration ||
               target === nature ||
               target === footer))
             ? 0

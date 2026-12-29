@@ -33,6 +33,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
     const layer = page.querySelector('#Values');
     const map = page.querySelector('#location');
     const operator = page.querySelector('#operator');
+    const news = page.querySelector('#news');
     const compactOperator = window.matchMedia('(max-width: 950px)');
     let frame = 0;
     let offset = 0;
@@ -40,6 +41,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
       frame = 0;
       const middle = window.innerHeight / 2;
       const video = film?.getBoundingClientRect();
+      const bulletin = news?.getBoundingClientRect();
       const partnerPanel = compactOperator.matches
         ? operator?.getBoundingClientRect()
         : undefined;
@@ -48,6 +50,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
         : video && video.top <= middle && video.bottom > middle;
       const hide = Boolean(
         filmVisible ||
+        (bulletin && bulletin.top <= middle && bulletin.bottom > middle) ||
         (partnerPanel &&
           partnerPanel.top <= middle &&
           partnerPanel.bottom > middle) ||
@@ -370,7 +373,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
       <section
         id="contact"
         className="home-register"
-        data-node-id="36065:37340"
+        data-node-id="31429:21699"
       >
         <Asset
           name="dev/register-background-960.webp"
@@ -378,7 +381,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
           sizes="100vw"
           className="home-cover"
         />
-        <div className="home-register-panel" data-node-id="31429:21532">
+        <div className="home-register-panel" data-node-id="31429:21698">
           <div className="home-register-copy">
             <div>
               <h2>
@@ -393,7 +396,7 @@ export default function Home({ heroRevealed = false }: { heroRevealed?: boolean 
               </p>
             </div>
           </div>
-          <ContactForm />
+          <ContactForm onSubmit={() => setNoticeRequest((current) => current + 1)} />
         </div>
       </section>
 

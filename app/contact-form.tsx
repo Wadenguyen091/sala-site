@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import type { ChangeEvent, FocusEvent } from 'react';
+import type { ChangeEvent, FocusEvent, SyntheticEvent } from 'react';
 import { Select } from '@base-ui/react/select';
 import { Asset } from './sections';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -19,7 +19,7 @@ const consultationOptions = [
 
 const fields = {
   name: {
-    label: 'Họ và tên khách hàng',
+    label: 'Họ và tên',
     required: true,
     error: 'Lỗi cú pháp tên',
   },
@@ -46,7 +46,10 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
   const [invalid, setInvalid] = useState(false);
   const isPhone = name === 'phone';
 
-  function validate(control: HTMLInputElement | HTMLTextAreaElement) {
+  function validate(
+    control: HTMLInputElement | HTMLTextAreaElement,
+    showError = true,
+  ) {
     const value = control.value.trim();
     const valid =
       name === 'email'
@@ -56,7 +59,8 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
           : name === 'name'
             ? /\p{L}/u.test(value)
             : value.length > 0;
-    setInvalid(!valid);
+    if (name !== 'email') control.setCustomValidity(valid ? '' : error);
+    if (showError) setInvalid(!valid);
   }
 
   const controlProps = {
@@ -65,6 +69,8 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
     required,
     'aria-invalid': invalid || undefined,
     'aria-describedby': invalid ? `${id}-error` : undefined,
+    onInvalid: (event: SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      validate(event.currentTarget),
     onBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       validate(event.currentTarget),
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -74,7 +80,7 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
         if (nationalNumber !== value)
           event.currentTarget.value = nationalNumber;
       }
-      if (invalid) validate(event.currentTarget);
+      validate(event.currentTarget, invalid);
     },
   };
 
@@ -85,13 +91,7 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
         {required && (
           <>
             {' '}
-            <span
-              className={
-                name === 'message' ? 'home-register-required' : undefined
-              }
-            >
-              *
-            </span>
+            <span className="home-register-required">*</span>
           </>
         )}
       </label>
@@ -116,13 +116,17 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
   );
 }
 
-export function ContactForm() {
+export function ContactForm({ onSubmit }: { onSubmit?: () => void }) {
   const optIn = useId();
+  const consent = useId();
   const category = useId();
   return (
     <form
       className="home-register-form"
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit?.();
+      }}
     >
       <div className="home-register-fields">
         <RegistrationField name="name" />
@@ -172,10 +176,6 @@ export function ContactForm() {
         <RegistrationField name="message" />
       </div>
       <div className="home-register-consent">
-        <p>
-          Bằng cách nhấn nút Gửi yêu cầu, tôi đồng ý cho phép THACO và các TĐTV
-          xử lý thông tin để liên hệ hỗ trợ theo <u>Chính sách bảo mật</u>.
-        </p>
         <label className="home-opt-in" htmlFor={optIn}>
           <Checkbox id={optIn} name="marketing" />
           <span>
@@ -184,11 +184,30 @@ export function ContactForm() {
             <wbr />
             SMS/
             <wbr />
-            Zalo từ THACO và các TĐTV (không bắt buộc).
+            Zalo từ THACO và các TĐTV.
           </span>
         </label>
+        <div className="home-opt-in">
+          <Checkbox
+            id={consent}
+            name="consent"
+            required
+            aria-labelledby={consent + '-text'}
+          />
+          <span id={consent + '-text'}>
+            <label htmlFor={consent}>
+              Bằng cách nhấn nút Gửi yêu cầu, tôi đồng ý cho phép THACO và các
+              TĐTV xử lý thông tin để liên hệ hỗ trợ theo{' '}
+            </label>
+            <button type="button" data-unavailable>
+              Chính sách bảo mật
+            </button>
+            .{' '}
+            <span className="home-register-required">*</span>
+          </span>
+        </div>
       </div>
-      <SalaPrimaryButton className="home-register-primary" data-unavailable>
+      <SalaPrimaryButton className="home-register-primary" type="submit">
         Gửi yêu cầu
       </SalaPrimaryButton>
     </form>

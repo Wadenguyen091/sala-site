@@ -701,28 +701,42 @@ export function Projects() {
 }
 
 const articles = [
-  ['img6.png', '13/01/2026', 'Đại Quang Minh giới thiệu Sarene tại Sala'],
   [
-    'imgThumbnail.png',
-    '28/11/2025',
-    'Thiskyhall Sala đăng cai Diễn đàn Kinh tế Mùa Thu',
+    'imgNnAmTNhien.png',
+    '18/11/2026',
+    'Sala hoàn thiện chuỗi không gian công cộng ven sông',
   ],
   [
-    'imgThumbnail1.png',
-    '20/05/2025',
-    'Giao lưu nghệ thuật Vesak tại Thiskyhall Sala',
+    'news-administration.png',
+    '10/11/2026',
+    'Trung tâm hành chính mới tạo động lực cho Thủ Thiêm',
   ],
   [
-    'imgThumbnail2.png',
-    '09/04/2024',
-    'Thiskyhall Sala đồng hành cùng Liên hoan Phim Quốc tế TP.HCM',
+    'news-metro.jpg',
+    '25/10/2026',
+    'Tuyến Metro kết nối Sala với trung tâm thành phố',
   ],
   [
-    'imgThumbnail3.png',
-    '19/01/2024',
-    'Thiskyhall Sala ra mắt dịch vụ ẩm thực sự kiện',
+    'news-bridge.jpg',
+    '19/09/2026',
+    'Cầu Thủ Thiêm 4 hoàn thiện kết nối khu Đông',
+  ],
+  ['news-tod.png', '26/08/2026', 'Quy hoạch TOD tạo động lực phát triển mới'],
+  [
+    'news-sustainability.png',
+    '21/11/2025',
+    'KĐT Sala kiến tạo giá trị bền vững từ sự tận tâm',
   ],
 ];
+
+function NewsMeta({ date }: { date: string }) {
+  return (
+    <div className="home-news-meta">
+      <span>Tin tức</span>
+      <time dateTime={date.split('/').reverse().join('-')}>{date}</time>
+    </div>
+  );
+}
 
 export function News() {
   const listRef = useRef<HTMLUListElement>(null);
@@ -782,12 +796,12 @@ export function News() {
     <section
       id="news"
       className="home-section home-news"
-      data-node-id="36065:37761"
+      data-node-id="31429:21697"
     >
       <div className="home-news-heading">
         <div>
           <h2>Bảng tin khu đô thị</h2>
-          <p>Cập nhật tin tức mới nhất về các dự án</p>
+          <p>Cập nhật tin tức về Sala và khu vực Thủ Thiêm.</p>
         </div>
         <button type="button" className="home-cta" data-unavailable>
           Xem tất cả
@@ -795,16 +809,11 @@ export function News() {
       </div>
       <div className="home-news-layout">
         <article className="home-news-feature">
-          <Asset
-            name="dev/news-feature-800.webp"
-            srcSet="/assets/dev/news-feature-800.webp 800w, /assets/dev/news-feature-1600.webp 1600w"
-            sizes="(max-width: 760px) 100vw, 60vw"
-            className="home-cover"
-          />
-          <div>
-            <time dateTime="2026-01-13">13/01/2026</time>
-            <h3>Sala mở bán hai dự án Sarene và Savila</h3>
+          <div className="home-news-image">
+            <Asset name="dev/news-sala.jpg" className="home-cover" />
           </div>
+          <NewsMeta date="13/01/2026" />
+          <h3>Sala mở bán hai dự án Sarene và Savila</h3>
         </article>
         <div className="home-news-list">
           <ul
@@ -825,7 +834,7 @@ export function News() {
                   <Asset name={`dev/${thumbnail}`} />
                 </span>
                 <div>
-                  <small>{timestamp}</small>
+                  <NewsMeta date={timestamp} />
                   <h3>{headline}</h3>
                 </div>
               </li>
