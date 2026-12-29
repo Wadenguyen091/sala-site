@@ -391,19 +391,6 @@ export function HomeStory({
             { autoAlpha: 0, duration: exitBeat * 0.25, ease: 'sine.inOut' },
             `statistics-ready+=${exitBeat * 0.75}`,
           );
-          root.current?.querySelectorAll('.home-story-slide > *').forEach((copy) => {
-            gsap.from(copy, {
-              autoAlpha: 0,
-              y: 16,
-              ease: 'sine.out',
-              scrollTrigger: {
-                trigger: copy.parentElement,
-                start: 'top 85%',
-                end: 'top 15%',
-                scrub: true,
-              },
-            });
-          });
           window.addEventListener('scroll', positionCircles, { passive: true });
           ScrollTrigger.addEventListener('refresh', positionCircles);
           positionCircles();
@@ -419,6 +406,24 @@ export function HomeStory({
           };
         },
       );
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        root.current?.querySelectorAll('.home-story-slide').forEach((panel) => {
+          const copy = panel.firstElementChild;
+          if (!copy) return;
+          // The copy reaches its final position at the section's scroll stop.
+          gsap.timeline({
+            defaults: { ease: 'sine.inOut', duration: 1 },
+            scrollTrigger: {
+              trigger: panel,
+              start: 'top 90%',
+              end: 'bottom 10%',
+              scrub: true,
+            },
+          })
+            .fromTo(copy, { autoAlpha: 0, y: 64 }, { autoAlpha: 1, y: 0 })
+            .to(copy, { autoAlpha: 0, y: 64 });
+        });
+      });
       return () => media.revert();
     },
     { scope: root },
