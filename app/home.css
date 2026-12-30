@@ -2098,12 +2098,22 @@ html:has(.home-map-preview:modal) {
   font: inherit;
   font-feature-settings: inherit;
 }
+.home-register-field-line :is(input, textarea):focus-visible {
+  outline: none;
+}
+.home-register-field-line:focus-within {
+  border-bottom-color: #bc8e49;
+  box-shadow: 0 1px #bc8e49;
+}
 .home-register-field-line textarea {
   height: 28px;
   resize: none;
 }
 .home-register-field[data-invalid] .home-register-field-line {
   border-bottom-color: #bf4546;
+}
+.home-register-field[data-invalid] .home-register-field-line:focus-within {
+  box-shadow: 0 1px #bf4546;
 }
 .home-register-error {
   color: #bf4546;

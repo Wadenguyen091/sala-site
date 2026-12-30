@@ -69,8 +69,10 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
     required,
     'aria-invalid': invalid || undefined,
     'aria-describedby': invalid ? `${id}-error` : undefined,
-    onInvalid: (event: SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      validate(event.currentTarget),
+    onInvalid: (event: SyntheticEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+      event.preventDefault();
+      validate(event.currentTarget);
+    },
     onBlur: (event: FocusEvent<HTMLInputElement | HTMLTextAreaElement>) =>
       validate(event.currentTarget),
     onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -103,7 +105,7 @@ function RegistrationField({ name }: { name: keyof typeof fields }) {
           <input
             {...controlProps}
             type={isPhone ? 'tel' : name === 'email' ? 'email' : 'text'}
-            autoComplete={isPhone ? 'tel-national' : name}
+            autoComplete={name === 'name' ? 'off' : isPhone ? 'tel-national' : name}
           />
         )}
       </div>
@@ -123,6 +125,7 @@ export function ContactForm({ onSubmit }: { onSubmit?: () => void }) {
   return (
     <form
       className="home-register-form"
+      autoComplete="off"
       onSubmit={(event) => {
         event.preventDefault();
         onSubmit?.();
