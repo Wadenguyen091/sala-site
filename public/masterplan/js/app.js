@@ -25,7 +25,7 @@
 
   /* Project and amenity popover statuses (Figma 31433:19060). */
   var PANEL_STATUS = {
-    open: 'Đang mở bán', completed: 'Đã hoàn thành', closed: 'Chưa mở bán',
+    booking: 'Đang nhận booking', upcoming: 'Sắp mở bán',
     developing: 'Đang phát triển', construction: 'Đang xây dựng', operating: 'Đang vận hành'
   };
 
@@ -2859,15 +2859,11 @@
 
   P.updatePanelHeader = function (kind, item) {
     var isProject = kind === 'project', status = item.status || '';
-    var compact = this.layout === 'section-mobile';
     var kindEl = this.panel.querySelector('.mm-panel__kind');
-    kindEl.textContent = compact && item.id === 'sarene-residence'
-      ? 'Đang nhận booking'
-      : PANEL_STATUS[status] || (isProject ? 'Dự án' : 'Tiện ích');
+    kindEl.textContent = PANEL_STATUS[status] || (isProject ? 'Dự án' : 'Tiện ích');
     kindEl.setAttribute('data-status', status);
-    this.panel.querySelector('.mm-panel__close img').src = compact
-      ? (isProject ? 'assets/map/popover-close-mobile.svg' : 'assets/map/popover-close-amenity.svg')
-      : (item.data && item.data.closeIcon) || 'assets/map/popover-close.svg';
+    this.panel.querySelector('.mm-panel__close img').src = isProject
+      ? 'assets/map/popover-close-mobile.svg' : 'assets/map/popover-close-amenity.svg';
   };
 
   P.renderPanel = function (kind, item) {
@@ -2919,7 +2915,7 @@
     } else {
       html += '<p class="mm-panel__empty">Thông tin chi tiết về ' + esc(item.name) + ' đang được cập nhật.</p>';
     }
-    if (isProject && (d || item.thumb) && (status === 'closed' || status === 'developing')) {
+    if (isProject && (d || item.thumb) && status === 'upcoming') {
       ctaLabel = 'Đăng ký nhận thông tin';
       ctaHref = item.registerHref || '';
     }

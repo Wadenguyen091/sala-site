@@ -57,11 +57,10 @@ window.SALA_DATA = {
      thumb = popover picture for a project without content yet (v9.9: a 16:9 crop of the 3D render around its outline).
      side = which side of the pole the tag sits; pole = pole length relative to the others (Figma: 70 / 120 px). */
   projects: [
-    { id: 'sarene-residence', name: 'Sarene', x: 1129.3, y: 433.6, side: 'right', status: 'open',
+    { id: 'sarene-residence', name: 'Sarene', x: 1129.3, y: 433.6, side: 'right', status: 'booking',
       data: {
         title: 'Sarene',
         image: 'assets/img/sarene/popover.png',
-        closeIcon: 'assets/map/popover-close-sarene.svg',
         subtitle: 'Kiến tạo trải nghiệm sống đa tầng',
         desc: 'Tổ hợp căn hộ cao cấp và phố thương mại tại Bắc Sala',
         stats: [['Tháp', '4'], ['Tầng', '25'], ['Căn hộ ở', '441 căn'], ['Căn hộ thương mại', '60 căn']],
@@ -83,8 +82,8 @@ window.SALA_DATA = {
         cta: 'Khám phá dự án'
       } },
     { id: 'sadora', name: 'Sadora', x: 1038.5, y: 360.7, side: 'right', thumb: 'assets/img/projects/sadora.webp', data: null },
-    { id: 'saroma-villas', name: 'Saroma Villas', x: 572.5, y: 299.1, side: 'right', status: 'open', thumb: 'assets/img/projects/saroma-villas.webp', data: null },
-    { id: 'sarimi', name: 'Sarimi', x: 729.3, y: 351.8, side: 'right', status: 'completed',
+    { id: 'saroma-villas', name: 'Saroma Villas', x: 572.5, y: 299.1, side: 'right', status: 'booking', thumb: 'assets/img/projects/saroma-villas.webp', data: null },
+    { id: 'sarimi', name: 'Sarimi', x: 729.3, y: 351.8, side: 'right', status: 'booking',
       data: {
         title: 'Sarimi',
         image: 'assets/img/projects/sarimi-popover.webp',
@@ -94,17 +93,18 @@ window.SALA_DATA = {
         gallery: ['assets/img/projects/sarimi-01.webp', 'assets/img/projects/sarimi-02.webp', 'assets/img/projects/sarimi-03.webp'],
         cta: 'Khám phá dự án'
       } },
-    { id: 'sarica', name: 'Sarica', x: 607.2, y: 400, side: 'right', status: 'closed', thumb: 'assets/img/projects/sarica.webp', data: null },
-    { id: 'nha-pho-thuong-mai', name: 'Nhà phố thương mại Nguyễn Cơ Thạch', mapLabel: 'Nhà phố', x: 528.8, y: 370.8, side: 'left', status: 'closed', thumb: 'assets/img/projects/nha-pho-thuong-mai.webp', data: null },
-    { id: 'saritown', name: 'Nhà phố thương mại Saritown', mapLabel: 'Saritown', x: 796.6, y: 441.4, side: 'right', status: 'closed', thumb: 'assets/img/projects/saritown.webp', data: null },
-    { id: 'sarina', name: 'Sarina', x: 868.3, y: 441.4, side: 'right', pole: 0.6, status: 'developing',
+    { id: 'sarica', name: 'Sarica', x: 607.2, y: 400, side: 'right', status: 'upcoming', thumb: 'assets/img/projects/sarica.webp', data: null },
+    { id: 'nha-pho-thuong-mai', name: 'Nhà phố thương mại Nguyễn Cơ Thạch', mapLabel: 'Nhà phố', x: 528.8, y: 370.8, side: 'left', status: 'upcoming', thumb: 'assets/img/projects/nha-pho-thuong-mai.webp', data: null },
+    { id: 'saritown', name: 'Nhà phố thương mại Saritown', mapLabel: 'Saritown', x: 796.6, y: 441.4, side: 'right', status: 'upcoming', thumb: 'assets/img/projects/saritown.webp', data: null },
+    { id: 'sarina', name: 'Sarina', x: 868.3, y: 441.4, side: 'right', pole: 0.6, status: 'booking',
       data: {
         title: 'Sarina',
         image: 'assets/img/projects/sarina-popover.webp',
-        desc: 'Sarina là khu căn hộ thấp tầng tại khu đô thị Sala, gồm ba khối nhà trên khối đế thương mại, với hồ bơi và phòng gym ở tầng 4.'
+        desc: 'Sarina là khu căn hộ thấp tầng tại khu đô thị Sala, gồm ba khối nhà trên khối đế thương mại, với hồ bơi và phòng gym ở tầng 4.',
+        cta: 'Đăng ký nhận thông tin'
       } },
-    { id: 'commercial-villas', name: 'Commercial Villas', x: 705.8, y: 478.4, side: 'left', pole: 0.583, status: 'closed', thumb: 'assets/img/projects/commercial-villas.webp', data: null },
-    { id: 'savila', name: 'Savila', x: 948.5, y: 528.1, side: 'right', status: 'open',
+    { id: 'commercial-villas', name: 'Commercial Villas', x: 705.8, y: 478.4, side: 'left', pole: 0.583, status: 'upcoming', thumb: 'assets/img/projects/commercial-villas.webp', data: null },
+    { id: 'savila', name: 'Savila', x: 948.5, y: 528.1, side: 'right', status: 'booking',
       data: {
         title: 'Savila',
         image: 'assets/img/projects/savila-popover.webp',
@@ -115,7 +115,7 @@ window.SALA_DATA = {
         cta: 'Khám phá dự án'
       } },
     { id: 'savila-by-marina', name: 'Savila By Marina', x: 1011.7, y: 664.4, side: 'right' },
-    { id: 'mansion', name: 'Mansions', x: 913.1, y: 652, side: 'left', pole: 0.583, status: 'closed', thumb: 'assets/img/projects/mansion.webp', data: null }
+    { id: 'mansion', name: 'Mansions', x: 913.1, y: 652, side: 'left', pole: 0.583, status: 'upcoming', thumb: 'assets/img/projects/mansion.webp', data: null }
   ],
 
   /* 3D master map: landmarks (v9.4, Figma 28407:14051 "Web/Map/Road Tag" + Vector 2412). Always-visible gold road-tag

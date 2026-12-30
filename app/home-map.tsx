@@ -4,7 +4,7 @@ export function HomeMap() {
   const map = (
     <iframe
       className="home-map-canvas"
-      src="/masterplan/masterplan.html?embed=homepage&v=preview-full"
+      src="/masterplan/masterplan.html?embed=homepage&v=popover-status"
       title="Bản đồ Masterplan SALA"
       loading="lazy"
       allowFullScreen
