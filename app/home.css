@@ -1536,9 +1536,10 @@ html:has(.home-menu[open]) {
   --staff-reveal: 112%;
   position: absolute;
   left: 0;
-  bottom: calc(125.7 / 720 * 100%);
+  /* Scale the whole staff together so a 361px circle fits at either extreme. */
+  bottom: calc(115 / 720 * 100%);
   width: calc(2175.09 / 2251 * 100%);
-  height: calc(541.785 / 720 * 100%);
+  height: calc(428 / 720 * 100%);
   object-fit: fill;
   transform: scaleY(-1);
   mask-image: linear-gradient(
@@ -1572,20 +1573,20 @@ html:has(.home-menu[open]) {
   line-height: 1.2;
 }
 .home-rail-stats dl > div:nth-child(1) {
-  left: calc(347 / 2251 * 100%);
-  top: calc(242.77 / 720 * 100%);
+  left: calc(354 / 2251 * 100%);
+  top: calc(220 / 720 * 100%);
 }
 .home-rail-stats dl > div:nth-child(2) {
   left: calc(815 / 2251 * 100%);
-  top: calc(61.77 / 720 * 100%);
+  top: calc(64 / 720 * 100%);
 }
 .home-rail-stats dl > div:nth-child(3) {
-  left: calc(1315 / 2251 * 100%);
-  top: calc(241.77 / 720 * 100%);
+  left: calc(1314 / 2251 * 100%);
+  top: calc(250 / 720 * 100%);
 }
 .home-rail-stats dl > div:nth-child(4) {
-  left: calc(1814 / 2251 * 100%);
-  top: calc(358.77 / 720 * 100%);
+  left: calc(1813 / 2251 * 100%);
+  top: calc(349 / 720 * 100%);
 }
 .home-rail-stats dd {
   margin: 0;
@@ -2898,7 +2899,6 @@ html:has(.home-menu[open]) {
   width: var(--home-panel-width);
 }
 .home-rail-pinned .home-rail-stats {
-  --staff-drop: min(4.45svh, 2.22cqw);
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
@@ -2908,12 +2908,4 @@ html:has(.home-menu[open]) {
 }
 .home-rail-pinned .home-staff {
   --staff-reveal: 0%;
-  bottom: calc(125.7 / 720 * 100% - var(--staff-drop));
-}
-.home-rail-pinned .home-rail-stats dl > div {
-  margin-top: var(--staff-drop);
-}
-.home-rail-pinned .home-rail-stats dl > div:last-child {
-  /* The last circle already reaches the bottom of the 2:1 viewport. */
-  margin-top: min(var(--staff-drop), max(0px, 100svh - 50cqw));
 }

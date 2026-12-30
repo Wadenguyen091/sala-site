@@ -36,6 +36,7 @@ async function loadStaffCurve(source: string, signal: AbortSignal) {
     return { x: point.x / width, y: point.y / height };
   });
 
+  // The SVG is displayed with scaleY(-1), so measure from the bottom edge.
   return (x: number) => {
     const right = points.findIndex((point) => point.x >= x);
     if (right === -1) return points[points.length - 1].y;
@@ -251,12 +252,10 @@ export function HomeStory({
               height: staff.clientHeight,
               entry: circleEntry(),
               exit: circleExit(),
-              centers: Array.from(circles, (circle) =>
-                (circle.offsetLeft + circle.offsetWidth / 2) / width,
-              ),
-              bottomLimits: Array.from(circles, (circle) =>
-                Math.max(0, viewport.clientHeight - circle.offsetTop - circle.offsetHeight),
-              ),
+              centers: Array.from(circles, (circle) => ({
+                x: circle.offsetLeft + circle.offsetWidth / 2 - staff.offsetLeft,
+                y: circle.offsetTop + circle.offsetHeight / 2 - staff.offsetTop,
+              })),
             };
           };
           let geometry = measureStaff();
@@ -265,7 +264,7 @@ export function HomeStory({
             const ready = timeline.labels['statistics-ready'];
             if (ready === undefined) return;
             const time = timeline.time();
-            const { width, height, entry, exit, centers, bottomLimits } = geometry;
+            const { width, height, entry, exit, centers } = geometry;
             const x = time < ready
               ? entry * Math.min(1, (ready - time) / circleBeat)
               : -exit * Math.min(1, (time - ready) / (timeline.labels['circles-exited'] - ready));
@@ -273,17 +272,10 @@ export function HomeStory({
             previousX = x;
             const heightAt = staffHeightAt;
             circles.forEach((circle, index) => {
-              const rest = centers[index];
-              const travel = heightAt && width && x
-                ? (heightAt(rest) - heightAt(rest + x / width)) * height
+              const center = centers[index];
+              const y = heightAt && width
+                ? (1 - heightAt((center.x + x) / width)) * height - center.y
                 : 0;
-              // Ease into the lower edge instead of clipping a circle at a trough.
-              const limit = bottomLimits[index];
-              const cushion = Math.min(32, limit);
-              const distance = limit - travel;
-              const y = cushion === 0 ? Math.min(0, travel) : distance < cushion
-                ? limit - cushion * Math.exp(distance / cushion - 1)
-                : travel;
               circle.style.translate = `${x}px ${y}px`;
             });
           };
