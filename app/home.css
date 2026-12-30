@@ -1777,6 +1777,24 @@ html:has(.home-menu[open]) {
   height: 100%;
   border: 0;
 }
+.home-map-preview {
+  position: relative;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+}
+.home-map-preview:modal {
+  position: fixed;
+  inset: 0;
+}
+html:has(.home-map-preview:modal) {
+  overflow: hidden;
+}
 @media (min-width: 761px) {
   .home-map {
     display: flex;

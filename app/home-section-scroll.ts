@@ -157,6 +157,7 @@ export function useHomeSectionScroll(home: RefObject<HTMLElement | null>) {
         event.metaKey ||
         event.shiftKey ||
         document.fullscreenElement ||
+        map?.parentElement?.matches(':modal') ||
         Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
         keepsNativeWheel(event)
       )

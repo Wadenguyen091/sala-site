@@ -1,4 +1,15 @@
 export function HomeMap() {
+  const inPreview = typeof window !== 'undefined' &&
+    window.frameElement?.hasAttribute('data-sala-preview');
+  const map = (
+    <iframe
+      className="home-map-canvas"
+      src="/masterplan/masterplan.html?embed=homepage&v=preview-full"
+      title="Bản đồ Masterplan SALA"
+      loading="lazy"
+      allowFullScreen
+    />
+  );
   return (
     <section
       id="location"
@@ -19,13 +30,16 @@ export function HomeMap() {
         </p>
       </div>
       <div className="home-map-frame">
-        <iframe
-          className="home-map-canvas"
-          src="/masterplan/masterplan.html?embed=homepage&v=map-focus"
-          title="Bản đồ Masterplan SALA"
-          loading="lazy"
-          allowFullScreen
-        />
+        {inPreview ? (
+          <dialog
+            className="home-map-preview"
+            aria-label="Bản đồ Masterplan SALA"
+            open
+            onCancel={(event) => event.preventDefault()}
+          >
+            {map}
+          </dialog>
+        ) : map}
       </div>
     </section>
   );

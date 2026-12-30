@@ -19,6 +19,7 @@
   var NS = 'http://www.w3.org/2000/svg';
 
   var homeEmbed = new URLSearchParams(location.search).get('embed') === 'homepage';
+  var previewDialog = homeEmbed ? window.frameElement?.closest('dialog.home-map-preview') : null;
   if (homeEmbed) document.documentElement.classList.add('mm-home-embed');
 
 
@@ -1861,12 +1862,16 @@
     });
     this.panel.querySelector('.mm-panel__close').addEventListener('click', function () { self.deselect(); });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !e.defaultPrevented && self.selection && !self.viewerOn && !document.querySelector('.mm-unavailable[open]')) self.deselect();
+      if (e.key !== 'Escape' || e.defaultPrevented || self.viewerOn || document.querySelector('.mm-unavailable[open]')) return;
+      if (self.selection) self.deselect();
+      else if (previewDialog?.matches(':modal')) self.toggleFullscreen();
     });
 
     var pts = new Map(), start = null, track = [];
     var coop = homeEmbed || this.mode === 'section';
-    function embedded() { return coop && !document.fullscreenElement && !document.webkitFullscreenElement; }
+    function embedded() {
+      return coop && !previewDialog?.matches(':modal') && !document.fullscreenElement && !document.webkitFullscreenElement;
+    }
     if (coop) stage.classList.add('is-coop');
     function snapshot() {
       var arr = Array.from(pts.values()), cx = 0, cy = 0;
@@ -1993,6 +1998,21 @@
   P.hideHint = function () { G.to(this.hint, { autoAlpha: 0, duration: 0.3, overwrite: true }); };
 
   P.toggleFullscreen = function () {
+    if (previewDialog) {
+      var expanded = !previewDialog.matches(':modal');
+      previewDialog.close();
+      if (expanded) previewDialog.showModal();
+      else previewDialog.show();
+      var button = this.controls.querySelector('[data-act="full"]');
+      var label = expanded ? 'Thu nhỏ bản đồ' : 'Toàn màn hình';
+      button.setAttribute('aria-label', label);
+      button.setAttribute('data-tip', label);
+      button.setAttribute('aria-pressed', String(expanded));
+      this.frame.classList.toggle('is-preview-full', expanded);
+      this.onResize();
+      button.focus({ preventScroll: true });
+      return;
+    }
     var d = document, r = d.documentElement;
     try {
       if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
