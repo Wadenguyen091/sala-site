@@ -2898,6 +2898,7 @@ html:has(.home-menu[open]) {
   width: var(--home-panel-width);
 }
 .home-rail-pinned .home-rail-stats {
+  --staff-drop: min(4.45svh, 2.22cqw);
   position: absolute;
   inset: 0 auto auto 0;
   z-index: 1;
@@ -2907,4 +2908,12 @@ html:has(.home-menu[open]) {
 }
 .home-rail-pinned .home-staff {
   --staff-reveal: 0%;
+  bottom: calc(125.7 / 720 * 100% - var(--staff-drop));
+}
+.home-rail-pinned .home-rail-stats dl > div {
+  margin-top: var(--staff-drop);
+}
+.home-rail-pinned .home-rail-stats dl > div:last-child {
+  /* The last circle already reaches the bottom of the 2:1 viewport. */
+  margin-top: min(var(--staff-drop), max(0px, 100svh - 50cqw));
 }

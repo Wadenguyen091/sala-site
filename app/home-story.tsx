@@ -254,6 +254,9 @@ export function HomeStory({
               centers: Array.from(circles, (circle) =>
                 (circle.offsetLeft + circle.offsetWidth / 2) / width,
               ),
+              bottomLimits: Array.from(circles, (circle) =>
+                Math.max(0, viewport.clientHeight - circle.offsetTop - circle.offsetHeight),
+              ),
             };
           };
           let geometry = measureStaff();
@@ -262,7 +265,7 @@ export function HomeStory({
             const ready = timeline.labels['statistics-ready'];
             if (ready === undefined) return;
             const time = timeline.time();
-            const { width, height, entry, exit, centers } = geometry;
+            const { width, height, entry, exit, centers, bottomLimits } = geometry;
             const x = time < ready
               ? entry * Math.min(1, (ready - time) / circleBeat)
               : -exit * Math.min(1, (time - ready) / (timeline.labels['circles-exited'] - ready));
@@ -271,9 +274,16 @@ export function HomeStory({
             const heightAt = staffHeightAt;
             circles.forEach((circle, index) => {
               const rest = centers[index];
-              const y = heightAt && width && x
+              const travel = heightAt && width && x
                 ? (heightAt(rest) - heightAt(rest + x / width)) * height
                 : 0;
+              // Ease into the lower edge instead of clipping a circle at a trough.
+              const limit = bottomLimits[index];
+              const cushion = Math.min(32, limit);
+              const distance = limit - travel;
+              const y = cushion === 0 ? Math.min(0, travel) : distance < cushion
+                ? limit - cushion * Math.exp(distance / cushion - 1)
+                : travel;
               circle.style.translate = `${x}px ${y}px`;
             });
           };
