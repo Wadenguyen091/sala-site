@@ -1766,7 +1766,7 @@ html:has(.home-menu[open]) {
 .home-map-frame::after {
   content: '';
   position: absolute;
-  inset: 0;
+  inset: -8px;
   border: 8px solid transparent;
   border-image: linear-gradient(to bottom, #e1cfa6, #e1cfa600) 1;
   pointer-events: none;
@@ -2431,9 +2431,6 @@ html:has(.home-map-preview:modal) {
   }
   .home-map-frame {
     height: 544px;
-  }
-  .home-map-frame::after {
-    display: none;
   }
   .home-collection-caption {
     padding: 16px 8px 8px;
